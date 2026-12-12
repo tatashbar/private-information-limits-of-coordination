@@ -1,0 +1,1 @@
+PASS: derivative/odds window, split norms, rational threshold and strict YES/NO

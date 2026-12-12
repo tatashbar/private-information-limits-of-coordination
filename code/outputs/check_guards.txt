@@ -1,0 +1,6 @@
+Exact block minima A/B/C: 20235/5356/11
+Old/new fibers A 5/1/1, B 5/1/1, C 4/2/1 and cross guards: PASS
+Two-block full dimension determinant: -1626336796461784796633310747638568
+Moment target simplex: PASS; reserve cushion denominator computed
+Semigroup actor counts 17 through 2000: PASS
+Exhaustive permutation enumeration independently matched by subset DP: PASS

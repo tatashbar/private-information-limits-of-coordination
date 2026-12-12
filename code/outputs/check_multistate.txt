@@ -1,0 +1,2 @@
+Four distinct states: exact strict cut 209296823/3712800000 paid labels 7 child calls 0
+Weak two-state pair cut: paid path [3, 1, 2, 1] strict deformation and lows PASS

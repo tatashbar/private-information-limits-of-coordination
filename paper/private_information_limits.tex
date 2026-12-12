@@ -1,0 +1,983 @@
+\documentclass[11pt]{article}
+% private_information_limits.tex -- "Private Information and the Limits of Coordination".
+% One flattened file; pdflatex only, three passes.
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={Private Information and the Limits of Coordination},pdfauthor={Tohid Atashbar}]{hyperref}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{Private Information and the Limits of Coordination\\[0.6ex] \large Exact Implementation, Hidden Correlation, and Computation}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version v1.0, 12 December 2026}
+
+\makeatletter
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We study how a designer can implement a target in the least equilibrium of a coordination game when private messages are subject to limits on correlation. With binary actions, one favorable state with constant gains and adverse states with pure costs, exact full adoption under conditionally independent messages is decided by a linear program with two players and is NP-complete for every fixed number of players from three on. With additive peer effects the problem is decidable in polynomial time with three players and NP-complete with four. When payoff signs are common within each state and the potentials share player weights, a target is implementable with independent signals exactly when it passes a family of subset inequalities and a pooled condition for nonadopters. These inequalities are the sequential obedience conditions of Morris, Oyama and Takahashi for potential games, applied to product outcomes; what we add is that conditionally independent signals attain every target that passes them, with at most \(n+m\) labels per player up to the boundary of the feasible set (\(n\) players, \(m\) states), by a backward construction, and that the closure of the feasible set is described by the weak inequalities. Allowing hidden correlation, \(n\) product components per state suffice in the binary reserve model, and this bound is sharp for \(n=11,14,15\) and every \(n\ge17\). Allowing free public disclosure with three players, or giving two players opposite state preferences, produces exact decision problems to which the comparison of a sum of square roots with an integer, and a strict comparison between products of logarithms of rationals, respectively, reduce. Finally, in a multilevel family with a vanishing incentive bonus, independent signals implement the target for arbitrarily small bonuses exactly when the tier offsets take one value or two values whose difference is a reciprocal \(1/L\); with three or more distinct offsets, hidden support must grow in proportion to the inverse bonus. The common mechanism is that adoption must start from the bottom, so a signal must finance its incentive at every threshold it passes.
+\end{abstract}
+
+\noindent\textbf{Keywords:} information design; least equilibrium; binary-action supermodular games; conditionally independent signals; sequential obedience; computational complexity; nonnegative rank; sum of square roots.
+
+\noindent\textbf{JEL codes:} C72, D82, D83.
+
+\section{Introduction}
+Consider a designer who wants all users to adopt a technology. Even when all-adopt is an equilibrium, the users may remain at nonadoption. The designer can tell each user both that adoption may be privately worthwhile and that other users may adopt. But a message can induce its recipient to move only if those incentives are already strong enough at the time the recipient's type joins the least equilibrium. We ask which targets this process can reach when the designer is constrained in how private messages can depend on one another.
+
+The three relevant resources are distinct. Under \emph{conditional independence}, there is one product distribution of messages in each payoff state. With a \emph{hidden scenario}, there is a mixture of product distributions but players do not observe the mixture component directly. A \emph{public announcement} is observed by everyone, and the designer can draw independent messages conditional on the payoff state and announcement. A uniform hidden cap bounds the number of components within each state and, if there is disclosure, each branch. It does not bound the number of labels an individual sees. We obtain the least equilibrium by iterating the smallest best response from nonadoption. The order of first strict activations is a proof device, not an extra channel for communication.
+
+\paragraph{Results and scope.}
+The binary reserve model supplies a common budget representation: privately drawn ranks determine the order in which types adopt, and the adverse costs of those orderings must be paid from favorable gains. Unrestricted correlation allows mixtures of deterministic orders. Independent signals must generate their ordering from independent draws. This distinction explains the complexity thresholds and the hidden cap. Where payoff differences come from a common weighted potential, one can instead compare the resources of each subset and construct an activation schedule backward. The final sections show why the rank-budget argument does not imply a universal linear test: public branches can involve algebraic costs, opposed state preferences introduce continuous paths, and multilevel incentives repeatedly use the same private posterior.
+
+The subset inequalities of Section~\ref{sec:potential} are not new. They are the sequential obedience conditions of Morris, Oyama and Takahashi \cite{MOT} for potential games (their Appendix~A.4, Proposition~A.2), applied to product outcomes after each player's gains are divided by its common weight, and their necessity follows from their Theorem~A.1(1). What Section~\ref{sec:potential} adds is that, in the class studied there, conditionally independent signals implement every target that passes these inequalities, with at most \(n+m\) labels per player uniformly up to the boundary of the feasible set; that this is done by a backward construction; and that the closure of the implementable targets is described by the weak inequalities.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}YY@{}}
+\toprule
+Question & Setting & Main result\\
+\midrule
+One product (Sec.~\ref{sec:products}) & Binary, constant favorable reserve, no disclosure & Hardness starts at three players; at four if peer effects are additive.\\
+Target feasibility (Sec.~\ref{sec:potential}) & Binary, common signs within each state and common potential weights & Strict subset cuts (the sequential obedience inequalities of \cite{MOT}) and pooled nonadoption are necessary and sufficient; independent signals attain them with at most \(n+m\) labels per player.\\
+Hidden scenarios (Sec.~\ref{sec:seeds}) & Binary reserve, deterministic target & At most \(n\) components per state; for every \(n\ge17\) some games require all \(n\), even with public disclosure under a uniform per-branch cap.\\
+Exact comparisons (Sec.~\ref{sec:numbers}) & Three-player public disclosure; two-player opposed roles without disclosure & Sqrt-Sum and a strict logarithmic comparison reduce to their respective design problems.\\
+Several thresholds (Sec.~\ref{sec:tiers}) & Two players, multilevel actions, vanishing bonus & Independence for every small bonus exactly with one offset value or two values a reciprocal apart; inverse-bonus hidden support with at least three distinct offsets.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{How the results fit together}
+\label{sec:fit}
+Several results below concern similar games and can look contradictory. In each case one hypothesis separates them.
+\begin{enumerate}
+\item Theorem~\ref{products:thm:cliff} (NP-complete with three players, general cost tables) and the polynomial tests of Section~\ref{products:sec:nopot} and Theorem~\ref{potential:thm:main} (any number of players) are separated by potential structure: the latter require adverse costs that are weighted potential differences. The item tables of the hard instances are not. For players \(1\) and \(2\), a weighted potential would need the weight ratio \(w_1/w_2\) to equal the ratio of the discounts \(D_1(S)-D_1(S\cup\{2\})\) and \(D_2(S)-D_2(S\cup\{1\})\); this ratio is \(1/3\) at \(S=\varnothing\) and \(3\) at \(S=\{3\}\). Theorem~\ref{potential:thm:main} also needs common weights across states, and in exchange allows peer-dependent favorable gains and interior targets.
+\item Theorem~\ref{products:thm:affine-decision} (three players, affine tables, polynomial) and Theorem~\ref{numbers:thm:sqrt} (three players, affine tables, Sqrt-Sum-hard) are separated by free public disclosure. With several adverse states, public branches can separate adverse compositions, so feasibility becomes a gauge of a convex hull instead of membership in a nonconvex set.
+\item The arguments that public disclosure does not help (Theorem~\ref{products:thm:network}(3), the lower bound of Theorem~\ref{seeds:thm:main}, Section~\ref{tiers:sec:public}) and Theorem~\ref{numbers:thm:sqrt}, where disclosure changes feasibility, are separated by the number of adverse states that matter. Those arguments use one adverse state, or vanishing mass on the others, so a branch differs only by its odds, and Bayes plausibility leaves a branch whose odds are at most the prior. Theorem~\ref{numbers:thm:sqrt} uses several adverse states with fixed masses.
+\item The two-player linear program of Theorem~\ref{products:thm:cliff} and Theorem~\ref{numbers:thm:logs} (two players, logarithmic comparison) are separated by the favorable side: a constant favorable reserve with full adoption, against favorable gains that depend on the rival in the opposed states and interior targets in the costly states.
+\item Theorem~\ref{potential:thm:main} (any number of players, interior targets) and Theorem~\ref{numbers:thm:logs} are separated by both hypotheses of Section~\ref{sec:potential}: payoff signs differ across players in each opposed state, and common weights across the two opposed states would require \(b_1b_2=d_1d_2\), that is \(\rho=1\), while Theorem~\ref{numbers:thm:logs} needs \(\rho>1\). The same condition \(b_1b_2=d_1d_2\) separates Section~\ref{sec:potential} from the companion text \cite{Limit}, in which independent implementable sets with opposite favorable states fail to be closed and alphabets must grow.
+\item Theorem~\ref{seeds:thm:main} (\(n\) components suffice) and Theorem~\ref{tiers:thm:many} (of order \(1/\epsilon\) components with two players) are separated by the action space: binary actions with one threshold per type, against multilevel actions with at least three distinct tier offsets. For two offsets Section~\ref{sec:tiers} needs at most two components, so the growth begins only with three distinct offsets.
+\item The promise in Theorem~\ref{products:thm:cliff} that two products suffice and the statement of Theorem~\ref{seeds:thm:main} that \(n\) are needed are separated by the instances: the promise holds for the constructed hard instances only. The count \(\lceil k/2\rceil\le n\) on directed cycles in Section~\ref{products:sec:affine} is consistent with Theorem~\ref{seeds:thm:main}.
+\end{enumerate}
+Two contrasts with companion texts follow the same pattern. Section~\ref{sec:products} allows potential weights that vary by state but only full adoption and a constant favorable gain, while Section~\ref{sec:potential} needs common weights and allows general product targets. In \cite{PrivCorr}, symmetric networks need dependent messages when good news is rare; there the bad-state potential is not sign-definite, while Sections~\ref{sec:products} and~\ref{sec:potential} assume nonnegative adverse costs or common signs.
+
+\subsection{Related work}
+Morris, Oyama, and Takahashi \cite{MOT} characterize the closure of the set of outcomes implementable in the smallest equilibrium of binary supermodular games by sequential obedience (their Theorem~1), and show that strict sequential obedience is necessary for implementation and, together with a grain of dominance, sufficient (their Theorem~A.1): an outcome must be induced by a lottery over activation orders under which each adopter strictly prefers adoption against its predecessors. We use this activation-order logic and restrict the joint law of private types. In potential games they reduce sequential obedience to a comparison of expected potentials over sets of deviating players (their Appendix~A.4, Proposition~A.2). Dividing each player's gains by a common weight turns the class of Section~\ref{sec:potential} into an exact potential game, and for a statewise product target their comparison for a set \(I\) is exactly our cut \(F(I)>0\); the subset inequalities and their necessity are therefore theirs. What is new there is that conditionally independent signals with at most \(n+m\) labels per player implement every target that passes the test, together with the closure statement; this bears on their open question on the smallest number of types (their Section~6.5). Their implementing information structures correlate the players' signals through a drawn order, and their sufficiency result also needs a grain of dominance that our targets need not have. For many actions they show that a generalized sequential obedience condition is necessary and leave sufficiency open beyond a case that reduces to binary actions \cite[Section~6.3 and Supplemental Appendix~B.2.2]{MOT}. Mathevet, Perego, and Taneva \cite{MPT} study information design under adversarial equilibrium selection, and Taneva \cite{Taneva} compares independent and correlated private signals under designer-preferred selection. Farhadi and Chli \cite{FC} give threshold policies under smallest-equilibrium play in a symmetric convex potential game, using correlated sequential invitations.
+
+Arieli and Babichenko \cite{AB} study optimal private persuasion for several receivers, including when independent signals suffice in settings without receiver payoff externalities. Bardhi and Guo \cite{BG} compare modes of persuasion under unanimous consent. Complexity results on private persuasion without receiver externalities \cite{DX} do not impose the ordering constraints studied here, and hardness results for designing public signals concern other game classes \cite{Dughmi}. Hardness for conditionally independent schemes is itself known without strategic interaction: Dughmi and Xu \cite[Proposition~5.4]{DX} show that approximating the best independent scheme is NP-hard when there are many states. Our hardness in Section~\ref{sec:products} comes instead from least-equilibrium coordination and holds with three players and a deterministic target. A companion text \cite{Frontier} shows that deciding implementability with zero private dependence is strongly NP-hard when additive pairwise gains are given succinctly. That reduction uses a number of players growing with the input, targets that are not full adoption, and the promise of a correlated implementation, and it also allows free public announcements. In Section~\ref{sec:products} the number of players is fixed at three (four for pairwise effects), payoff tables are explicit, adoption is full in every state, two conditional product components suffice, and the problem is in NP; neither result implies the other.
+
+The set of laws of the order of independent real variables, the permutation locus, is studied by Babson et al.\ \cite{BDIPTT} and Turvey \cite{Turvey}; for three variables it is full-dimensional but not the whole simplex, since the uniform law on the three cyclic orders is excluded \cite[Example~5.1]{BDIPTT}. The three-variable comparison theorem used in Sections~\ref{sec:products} and~\ref{sec:numbers} is due to Trybu{\l}a \cite{Trybula}, in the inequality form of Suck \cite{Suck}; see also \cite{Compare}. Joe \cite{Joe} derives inequalities for the order of independent variables from association: the probability of a ranking is at most the product of the probabilities of its adjacent pairwise comparisons, and this bound can be attained \cite[Theorem~3.4]{Joe}. For three variables this result implies the order-rigidity inequality \eqref{products:eq:hybrid} of Section~\ref{sec:products}, with a better bound; the derivation is given after that inequality, which is therefore not new. Joe also notes that the set of ranking laws of independent variables is not convex and that a characterization is known only for paired comparisons of three items \cite{Trybula}. The weighted-potential part of Section~\ref{sec:products} extends the surjectivity argument of Norets and Takahashi \cite{NT} for random utility models to the submodular base polytope.
+
+In our games, the target action law can be deterministic in every state and yet require multiple hidden components, because it alone does not reveal the costly ordering needed to reach it. For two players and finite alphabets, the number of product components of a given joint law is its nonnegative rank \cite{CR}; here the designer chooses the law, and Section~\ref{sec:seeds} bounds the smallest such rank over all implementing designs. Unlike exact common information for a fixed joint law \cite{KLE}, the designer can choose the private signal law. Correlated equilibria that are mixtures of polynomially many product distributions exist in every game \cite{PR}, but that bound concerns existence rather than a prescribed least-equilibrium target. Morris, Oyama, and Takahashi leave open the smallest number of types needed for implementation \cite[Section~6.5]{MOT} and show that any fixed bound on types fails as the probability of the dominance state vanishes \cite[Supplemental Appendix~B.2.4, Proposition~B.5]{MOT}; Section~\ref{sec:seeds} counts hidden product components at a fixed prior instead, allowing arbitrary observed alphabets.
+
+The exact-comparison results draw on cyclic ordering probabilities \cite{Trybula,Suck,Compare} and numerical problems about radicals and logarithms. The sum-of-square-roots comparison goes back to Garey, Graham, and Johnson \cite{GGJ}; it is open whether it is in P or even in NP \cite{TOPP,Sqrt}, and the best known upper bound places it in the counting hierarchy \cite{ABKM}. Sqrt-Sum hardness is known for computing equilibria and equilibrium refinements in three-player games \cite{EY,HMS}; in Section~\ref{sec:numbers} it arises for the design of information. For logarithms see \cite{Baker,Dasgupta}. Section~\ref{numbers:sec:logs} uses the coordinates, clocks and control of the companion text \cite{Limit}, as stated there. These are reductions, not a claim of undecidability or a proof that either comparison is outside polynomial time. For several thresholds, Hoshino \cite{Hoshino} uses a generalization of risk dominance to study informational implementation, and Morris, Oyama, and Takahashi discuss the difficulty of extending binary sequential obedience to more actions. Our multilevel restriction comes from requiring the same private type to satisfy the comparisons at every threshold. The nested order relations are classical Ferrers relations \cite{Ferrers}; the new constraint equates their conditional differences along both margins of the same product law.
+
+Companion texts study related resources for binary coordination with correlated or independent private messages: the cost of private correlation \cite{PrivCorr}, the entropy of a hidden seed \cite{HiddenRand}, bounded hidden support in chosen states as a bonus vanishes \cite{Seed}, the hardness of zero private dependence with succinct gains \cite{Frontier}, the failure of closure for independent signals with opposite favorable states \cite{Limit}, and the number, rate, capacity and expected length of private messages \cite{SharpRate,FiniteMsg,Capacity,ExpComm}. Where a result or a device of these texts is used below, it is cited at that point.
+
+\section{Product signals: the player-count thresholds}
+\label{sec:products}
+This section gives the common rank-budget representation for binary full adoption with a constant favorable reserve. It then asks what is lost by restricting every adverse state to one product law. The answer depends on whether interactions are additive across rivals.
+
+\subsection{The model and its cost representation}
+There are \(n\) players, an explicit finite state space \(\Theta\) with positive rational prior \(\pi\), and actions \(0\) and \(1\). The gain from action \(1\) for player \(i\), given the set \(S\) of other adopters, is \(v_i(\theta,S)\), weakly increasing in \(S\). We want everyone to adopt in every state in the least equilibrium. There is one favorable state \(G\) with \(v_i(G,S)=g_i>0\), constant in \(S\). In all other states \(v_i(\theta,S)=-c_i(\theta,S)\le0\), with \(c_i(\theta,\cdot)\) weakly decreasing. Call them adverse states. We call this the binary reserve model; since adverse payoffs are pure costs, we also call it cost-only. The designer chooses a private signal law conditional on the state, without a public announcement. A one-product design has independent private signals conditional on each state. Alphabet size is unrestricted. A two-product design may mix up to two product laws in each state. Products, not labels, are counted. Throughout the paper the least equilibrium is the least Bayes--Nash equilibrium in the pointwise order on strategies, in which indifferent types do not adopt; the proof of Lemma~\ref{products:lem:cost} shows that it is reached by iterating smallest best responses from nonadoption.
+
+\paragraph{Decision problem.} Input: \(n\), a finite list of states with a rational prior, rational gains \(g_i\), and the rational tables \(c_i(\theta,S)\) for all adverse \(\theta\), \(i\) and \(S\subseteq N\setminus\{i\}\), numbers in binary (or in unary where stated). Question: is there a one-product design, of arbitrary private alphabets, under which every player adopts with probability one in every state in the least Bayes--Nash equilibrium? In the promise version, the input comes with the guarantee that a two-product design exists.
+
+For this class, exact incentives can be expressed as budgets for independent ranks. A rank orders a signal type's adoption. Within a simultaneous update, ties can be serialized by a fixed player order; the extra adopters only increase gains. For independent ranks in adverse state \(\theta\), write
+\[
+ C_i(\theta)=\mathbb E_\theta\!\left[c_i(\theta,\{j:j\hbox{ precedes }i\})\right],
+ \qquad  b_i=\pi_G g_i .
+\]
+An order refers to the order in this calculation; it is not an action history or additional communication in the simultaneous game.
+
+\begin{lemma}[Cost representation]
+\label{products:lem:cost}
+Independent implementation is possible if and only if there are finite independent rank laws in the adverse states satisfying
+\begin{equation}
+ \sum_{\theta\ne G}\pi_\theta C_i(\theta)<b_i\qquad(i=1,\ldots,n).
+ \label{products:eq:budget}
+\end{equation}
+For necessity, arbitrary standard Borel alphabets make no difference. At most \(n+1\) rank atoms per player per adverse state suffice to preserve the entire cost vector. For a mixture of products, the same sufficient construction preserves the conditional product count.
+\end{lemma}
+
+\begin{proof}
+Start best-response iteration from all zero and switch a type on only when its adoption gain is strictly positive. This increasing sequence converges to the least equilibrium: the conditional expected gains converge by bounded monotone convergence, a strictly positive limiting gain becomes positive at a finite step, and ties favor zero. Thus, if all types adopt almost surely, their first strict activation time is finite almost surely. Its value is a measurable function of own type. Rank these times with the fixed tie order. Strict incentive margins remain positive after serialization. Their integrals are strictly positive, giving \eqref{products:eq:budget}; in \(G\) they count the full gain \(\pi_G g_i\) independently of all ranks. In each adverse state the draws of ranks are independent, since they are functions of independent private signals.
+
+To reduce support, fix a state and all rank marginals but one. The \(n\)-vector of costs, conditional on the remaining player's rank, is bounded. Its expectation belongs to the convex hull of its range, up to deleting a null set: if it is in the relative interior of the closed hull it belongs to the hull; otherwise a supporting affine equality restricts the range almost surely, and induction reduces the affine dimension. Carath\'eodory's theorem gives at most \(n+1\) ranks that preserve the expectation. Repeat for the other marginals, preserving every cost. No modification of the original design in \(G\) is required for this calculation. The same one-coordinate Carath\'eodory reduction is used for laws of orders by Babson et al.\ \cite[Lemma~5.5]{BDIPTT}.
+
+Conversely, give each adverse state's rank atoms distinct private labels, with different states occupying disjoint rank blocks. For every adverse label of player \(i\), its prior-weighted expected cost when its earlier rivals adopt is nonnegative. In \(G\) give that label just enough mass to pay this cost at rate \(\pi_G g_i\), plus a positive crumb. By \eqref{products:eq:budget}, the crumbs can leave positive residual mass on a new pure-\(G\) label. Draw these reserve labels independently. Order the finitely many planned labels of each adverse state by \((\text{rank},\text{player index})\). By induction along this order, a label activates at the latest one step after all its predecessors have activated, since its expected gain is then strictly positive; so all labels activate in the least equilibrium. The construction also works if a finite adverse state's rank law is a mixture, using its expected cost per label and not altering its conditional draws.
+\end{proof}
+
+\subsection{A sharp player-count threshold}
+\label{products:sec:cliff}
+\begin{theorem}
+\label{products:thm:cliff}
+In the model above, the independent-implementation problem is solvable by a rational linear program for \(n=2\). It is NP-complete for every fixed \(n\ge3\), even on explicit tables and under the promise that two products per state can implement the target. The three-player hardness holds with a uniform prior and with all rational numerators and denominators written in unary.
+\end{theorem}
+
+\paragraph{Two players.}
+The only adverse orders are \(12\) and \(21\). Let \(p_\theta\) be the probability of the former. Any \(p_\theta\in[0,1]\) is possible: assign player 2 a fixed middle rank and independently assign player 1 an early or late rank. Thus \eqref{products:eq:budget} becomes
+\[
+ \sum_{\theta\ne G}\pi_\theta\left[p_\theta c_i^{12}(\theta)
+       +(1-p_\theta)c_i^{21}(\theta)\right] < b_i\qquad(i=1,2).
+\]
+Maximize a common additive slack on the two rows. The strict test is exactly whether the optimal slack is positive.
+
+\paragraph{Order rigidity.}
+For three players write \(F=123\), \(R=321\). In a product rank law let \(\alpha,\beta\) be their probabilities and \(\delta=1-\alpha-\beta\). Draw two independent rank triples \(U,V\). If \(U\) has order \(F\) and \(V\) order \(R\), replacing the three coordinates singly must pass through a forbidden order: a single replacement cannot switch between \(F\) and \(R\) because the other pair's order would have to reverse. Each of the two intermediate triples has the original product law, so
+\begin{equation}
+ \alpha\beta\le2\delta .
+ \label{products:eq:hybrid}
+\end{equation}
+If \(\delta\le1/2\), the larger of \(\alpha,\beta\) is at least \(1/4\), and the smaller is at most \(8\delta\). Rounding to the more likely allowed order changes the order with probability at most \(9\delta\); this is also true when \(\delta>1/2\). This argument applies to arbitrary alphabets and uses the same tie order in every hybrid. More generally, connect allowed orders when one actor can move while all other relative positions stay fixed. The product of the masses of any two disjoint unions of components is at most \((n-1)\) times the forbidden mass, by the same hybrid argument.
+
+The set of laws of the order of independent real variables, the permutation locus, is studied by Babson et al.\ \cite{BDIPTT} and Turvey \cite{Turvey}. For three variables it is full-dimensional but is not the whole simplex: the uniform law on the three cyclic orders is excluded \cite[Example~5.1]{BDIPTT}. Inequality \eqref{products:eq:hybrid} is a quantitative restriction of a different kind, for the two reverse orders. It is not new: for ranks without ties it follows, with a better bound, from the association inequality of Joe \cite[Theorem~3.4]{Joe}. Write \(x\) for the probability that player 1 precedes player 2 and \(y\) for the probability that player 2 precedes player 3. Joe's inequality gives \(\alpha\le xy\) and \(\beta\le(1-x)(1-y)\). Hence \(\delta\ge x(1-y)+(1-x)y\) and
+\[
+ \alpha\beta\le x(1-y)\cdot(1-x)y\le\delta^2/4 .
+\]
+We keep the hybrid argument because it is self-contained, covers ties under a fixed tie order, and gives the component form for more players, restated as Lemma~\ref{seeds:lem:hybrid}. Pairwise comparison probabilities cannot detect it, since a fair mixture of \(123\) and \(321\) has the same pairwise comparisons as three i.i.d.\ variables.
+
+\paragraph{Three-player cost tables.}
+Define a base adverse cost \(D_i(S)=10-2|S|+I_i(S)\), where \(I_i(S)=0\) if the edge \(S\to S\cup\{i\}\) lies on \(F\) or \(R\), and is one otherwise. This table is explicit, has strictly decreasing positive costs as opponents are added, and entries in \([6,11]\). In the two allowed orders the cost vectors are \((10,8,6)\) and \((6,8,10)\). They are the only paths of total cost \(24\): their internal vertices are disjoint, so every other order uses an edge carrying a unit charge. Thus every other order has total cost at least \(25\).
+
+Given positive rational PARTITION weights \(a_1,\ldots,a_m\), in item state \(t\) multiply this base table by \(a_t\). Write \(A=\sum_t a_t\), \(L=\operatorname{lcm}(q_1,\ldots,q_m)\) where \(q_t\) is the denominator of \(a_t\), and \(\eta=1/(1000L)\). We implement the unnormalized per-player item budget \(8A+\eta\) without putting the potentially large denominator \(L\) in the input game.
+
+Because \(\gcd(L/q_1,\ldots,L/q_m)=1\), the extended Euclidean algorithm gives
+\[
+ b_0+\sum_t b_t/q_t=1/L,\qquad 0\le b_t<q_t,\qquad |b_0|\le m.
+\]
+Here the \(b_t\) are integer coefficients reduced modulo \(q_t\), with the discarded integer parts included in \(b_0\). Choose integer \(M>8\max a_t+5\). In calibration state \(t\), set \(d_t=M-8a_t-b_t/(1000q_t)\) and use the positive cost table \[c_i^t(S)=d_t+2(i-1)-\sum_{j\in S}(1+\mathbf 1_{\{j<i\}}).\] Each cost strictly falls with added adopters. At order \(123\) every actor pays \(d_t\); any other order adds its inversion count to the sum of costs. Each entry differs from \(d_t\) by at most four. Give \(G\) the constant gain \(mM+b_0/1000>0\). The \(2m+1\) states have equal prior. After subtracting the calibration cost at \(123\) and multiplying by \(2m+1\), each strict budget is exactly \(8A+\eta\). The Euclidean computation uses polynomial bit time. Every displayed prior or raw payoff has numerator and denominator polynomially bounded in the unary input length; in particular, \(L\) itself is never encoded as a single payoff denominator.
+
+\paragraph{Correctness of the reduction.}
+If the weights split evenly, assign order \(F\) in one part and \(R\) in the other, deterministically, and use \(123\) in every calibration state. Every player's nominal item cost is \(8A\), and the strict slack \(\eta\) funds the labels by Lemma~\ref{products:lem:cost}. Regardless of partition, putting half the weight on each order \emph{within every item state} gives expected cost \(8A\) and thus always works with two products.
+
+Conversely, suppose one product works. Let \(\delta_t\) be the forbidden probability in item state \(t\), and let \(\gamma_t\) be the probability of an order other than \(123\) in calibration state \(t\). Summing the three strict budgets yields
+\[
+ \sum_t a_t\delta_t+\sum_t\gamma_t < 3\eta .
+\]
+Round each state to the more likely of \(F\) and \(R\) using \eqref{products:eq:hybrid}. Replace each calibration order by \(123\) as well. The per-player cost increase is at most \(45\sum_t a_t\delta_t+4\sum_t\gamma_t\), using the base range five and the calibration entry bound. Thus every rounded total is strictly less than \(8A+136\eta\). In a deterministic assignment with signed weight imbalance \(\Delta=\sum_F a_t-\sum_R a_t\), the two endpoint costs are \(8A+2\Delta,8A-2\Delta\). If \(\Delta\ne0\), its absolute value is at least \(1/L\), contradicting \(136\eta<2/L\). The partition is exact. Rational PARTITION is NP-complete even when individual numerators and denominators are unary \cite{W}; the construction preserves that encoding restriction. It also works on integer source instances, giving ordinary NP-hardness without this stronger source theorem.
+
+For \(n>3\) add actors whose gain has a small constant loss in each adverse state and a sufficiently large constant gain in \(G\), and who do not enter the first three actors' payoffs. Their budgets are automatically feasible. Projecting any design onto the three original actors preserves independence and incentive dynamics. This embeds hardness at every fixed larger player count. The calibrated construction does not require any claim about free public announcements.
+
+\subsection{Certificates and exact algorithms}
+\label{products:sec:np}
+For clarity, the following upper bound justifies membership in NP even though an explicit experiment may not come with short rational probabilities. Say a state's rank law is pure if each player's marginal is pure. Starting from the finite support of Lemma~\ref{products:lem:cost}, suppose more than \(n\) states are nonpure. In \(n+1\) such states select one player and two positive masses of that player. A transfer between the two masses changes the \(n\)-vector of weighted costs affinely. The \(n+1\) transfers are in distinct states, so their joint effect is the sum of these affine changes. Take a nonzero direction in the kernel of the \(n\) cost rows, and move until one mass reaches zero. Repeat. The cost vector is preserved at every step and the number of positive atoms strictly decreases. In the resulting chart all but at most \(n\) states are pure.
+
+For fixed \(n\), a nondeterministic algorithm guesses those exceptional states, the one permutation in each other state, and a total order for the at most \(n(n+1)\) rank atoms in each exceptional state. It then checks the existence of the exceptional states' probability vectors. There are a fixed number of real variables, simplex equations, and strict rational-coefficient budget inequalities of degree at most \(n\). These can be decided in polynomial bit time by fixed-dimensional real algebraic feasibility \cite{Ren}. Thus certificates require only discrete order data. The argument proves an NP upper bound without demanding rational probability witnesses with a particular bit length.
+
+There is also an exact pseudopolynomial algorithm on a common weighted-cost grid. For each actor clear the denominators of the finitely many numbers \(\pi_\theta c_i(\theta,S)\) by their common denominator \(D_i\). Enumerate the exceptional states and their constant-size order words. For the pure states use dynamic programming over integer vectors of accumulated scaled cost, with transitions given by their pure permutations. All these costs are nonnegative. One may bound each index by \(W_i=\sum_{\theta\ne G}D_i\pi_\theta\max_S c_i(\theta,S)\), or truncate at the scaled reserve budget. For every resulting vector, use the same fixed-dimensional strict decision for the exceptional states. For fixed \(n\) the time is polynomial in the bit input, number of states, and \(\prod_i(W_i+1)\). This is not a pseudopolynomial bound in individual rational numerator and denominator magnitudes: a common denominator can be exponentially larger. There is no conflict with the unary rational hardness.
+
+\paragraph{Remark (approximation, sketch).} This remark is a sketch: its argument is outlined, not proved in full, and no other result of the paper uses it. There is, nonetheless, a polynomial additive approximation to the largest common budget slack for bounded payoffs and fixed \(n\). Round each prior-weighted cost \(\pi_\theta c_i(\theta,S)\) down on a common grid of step \(\epsilon/(m+1)\) for \(m\) adverse states. Every product chart's total cost in each coordinate changes by at most \(\epsilon\). Rounding preserves nonnegativity and monotonicity; with normalized payoff magnitudes the grid DP is polynomial in the bit input and \(1/\epsilon\). Binary search on the common slack with the strict decision oracle thus gives an additive approximation, and separates promised inverse-polynomial gaps on normalized instances. The exact hardness reduction instead puts the decisive gap at the precision of the common denominator.
+
+\paragraph{Interpretation and scope.}
+Unrestricted correlation in this cost-only class permits arbitrary lotteries over pure orders in each adverse state, and the budget check is a linear program for fixed \(n\). Independence retains the whole two-order lottery with two players, but not with three. Hardness is caused by least-equilibrium incentives, not by the rank of the terminal action law, since that law is deterministic in every state. It is an exact-decision result; it does not by itself establish hardness of approximating the best value, of adding public disclosure, or of finding a design in a separate game with nonconstant favorable gains.
+
+\subsection{When the computational boundary disappears}
+\label{products:sec:nopot}
+Suppose the adverse costs are weighted potential differences. That is, in each adverse state there are positive weights \(w_i\) and a set function \(F\), with \(F(\varnothing)=0\), such that \(c_i(S)=w_i[F(S\cup\{i\})-F(S)]\). The weights may vary by state. Decreasing costs mean \(F\) is submodular. In this class independence leaves the exact feasibility test unchanged relative to unrestricted correlation, for any number of players and explicit tables.
+
+To see this, divide costs by the weights in that state. The convex hull \(P\) of the permutation marginal vectors of \(F\) is the submodular base polytope. Its greedy property follows by writing the objective with descending coefficients as a sum of prefix sums with nonnegative coefficients and using the submodular prefix inequalities. In particular, any generic coefficient vector \(z\) exposes the permutation vector for the order sorting its coordinates. Write \(h_P\) for the support function. Let \(\xi_i\) be independent centered standard normal draws, and set \(\Psi(z)=\mathbb E h_P(z+\xi)\). Ties between exposed vertices have probability zero, and the finite set of vertex vectors bounds directional increments, so \(\nabla\Psi(z)\) is the expected marginal vector when each player independently chooses priority \(z_i+\xi_i\). This is the gradient identity of additive random utility models, and the surjectivity argument below extends that of Norets and Takahashi \cite{NT} from the simplex to the submodular base polytope. For correlated designs the corresponding test in potential games is Proposition~A.2 of \cite{MOT}; see Section~\ref{sec:potential}.
+
+Every \(c\) in the relative interior of \(P\) equals \(\nabla\Psi(z)\) for some \(z\). Indeed, minimize \(\Psi(z)-z\cdot c\) on \(L_P=\operatorname{span}(P-P)\). Jensen's inequality gives \(\Psi\ge h_P\), and a relative ball of positive radius about \(c\) is in \(P\); thus the objective tends to infinity as \(\|z\|\to\infty\) on \(L_P\). At a minimizer, \(\nabla\Psi(z)-c\) is both orthogonal to \(L_P\) and in \(L_P\), so is zero. This proves density of independent order-cost vectors in \(P\), and Lemma~\ref{products:lem:cost} reduces the required priorities to finite supports. Approximation of boundary vectors suffices because every budget is strict.
+
+Therefore, one can choose any vector in the convex hull of the pure order costs in each adverse state and check the budgets by LP. An explicit-table implementation uses a unit flow on the subset DAG, from \(\varnothing\) to the full set in each state, charging each actor at its own edges. This has polynomial size in the explicit table. If weights are not supplied, positive reciprocal weights are recognized by linear square-curl equalities for the scaled costs and a positive common slack; vanishing square curls make the subset potential path independent. The result concerns deterministic full adoption and a constant favorable reserve. It is not a claim that independent signals can reproduce arbitrary correlated outcome laws in potential games.
+
+\subsection{Directed pairwise effects}
+\label{products:sec:affine}
+Now write each adverse cost as \(c_i(S)=a_i-\sum_{j\in S}d_{ij}\), with \(d_{ij}\ge0\) and all costs nonnegative. A directed influence edge \(j\to i\) means \(d_{ij}>0\). A component is \emph{balanced} if there exist positive numbers \(\lambda_i\) such that \(\lambda_i d_{ij}=\lambda_j d_{ji}\) on every internal pair. Missing reverse edges inside a component violate balance. We use strongly connected components of the influence graph, so directed edges between components need not be reciprocal.
+
+Balance is the classical cycle condition: positive \(\lambda\) exist on a strongly connected component exactly when its zero pattern is symmetric and forward and reverse products agree on every directed cycle, as in Kolmogorov's reversibility criterion \cite{Kolmogorov}. In network games the same condition characterizes networks that can be rescaled to symmetric ones and that admit a quadratic best-response potential \cite[Theorem~4.6]{BKS}. Throughout, adverse costs are nonnegative. With signed costs, as in a cut potential whose gains become positive once enough neighbours adopt, even symmetric networks require dependent messages when good news is rare \cite{PrivCorr}. Theorem~\ref{products:thm:network} does not apply there.
+
+\begin{theorem}[The directed network boundary]
+\label{products:thm:network}
+For a single adverse state, the following are equivalent.
+\begin{enumerate}
+\item Every strongly connected component of its influence graph is balanced.
+\item For every prior and positive vector of constant favorable gains, if an arbitrary correlated design gives exact full adoption, a statewise independent design gives it.
+\item The same implication holds when the independent design may use free public announcements before its private draws.
+\end{enumerate}
+Balance of every component in every adverse state is also sufficient for the implication with arbitrarily many states. The converse with several states need not hold at a fixed prior: for two identical non-balanced three-player states of equal prior mass, Proposition~\ref{products:prop:proportional} with \(s=1/2\) shows that independent and correlated designs have the same budget sets. If the implication is required at every prior, balance of every component in every adverse state is both necessary and sufficient.
+\end{theorem}
+
+\begin{proof}
+Order the components topologically, with every directed influence edge going forward across components. Any given lottery over full orders can be rearranged in this way without increasing any actor's cost: internal orders are unchanged and external actors that give discounts precede all their recipients. Conditional on the state, make the relative orders inside different components independently. Within a balanced component, multiplying costs by \(\lambda_i\) makes them potential increments: subtract the common scaled discount once for every unordered pair inside any adopted set. The preceding potential argument realizes the desired internal expected costs, or approximates them within the strict budget slack, using independent priorities. Distinct priority blocks implement the component order. This proves sufficiency without public disclosure.
+
+For necessity, a nonbalanced strongly connected component has a directed cycle whose forward product of edge strengths exceeds the reverse product. A one-way edge in the component can be completed to a directed cycle whose reverse weight is zero. If all edges are reciprocal, equality on every cycle permits construction of the balancing weights by path ratios, so failure gives a cycle with unequal products; reverse the cycle if necessary. Choose a shortest such cycle. It is chordless: a one-way chord and one directed arc of the cycle make a shorter cycle with zero reverse product; a reciprocal chord divides the original imbalance into two shorter cycles, at least one of which has unequal products. Every step on the chosen cycle is positive in its forward direction.
+
+Index its \(k\ge3\) actors cyclically and let \(u_j=d_{j+1,j}>0\) and \(v_j=d_{j,j+1}\ge0\). With positive actor prices on the cycle, choose the preferences to have identical strict weight:
+\[
+ \lambda_{j+1}u_j-\lambda_jv_j=1.
+\]
+The recursion closes at a unique positive solution since the product of \(v_j/u_j\) is less than one. Give outside actors price zero. In any weighted minimum, the helpful outside actors must precede each core actor they influence: all such contributions can be collected by placing all outside actors first, without constraining the cycle order. The weighted optimum over the cycle loses exactly one preferred edge, and its only relative orders are the \(k\) rotations. Indeed attaining all edges is impossible, and deleting a single edge leaves a full directed path.
+
+The projected core cost vectors of these rotations are affinely independent. Relative to the ideal vector with all preferred discounts credited, the rotation that breaks edge \(j\) changes cost by \(u_j e_{j+1}-v_j e_j\). The cyclic matrix of these columns has nonzero determinant, up to sign \(\prod_j u_j-\prod_jv_j\). Thus their equal average can be realized on this face only by giving every rotation positive probability.
+
+Independent priorities cannot do so. By the finite marginal reduction in Lemma~\ref{products:lem:cost}, any independently attained whole cost vector can be obtained with finite priority supports. Weighted optimality again forces all orders used to be rotations, and their core costs again force positive probability on every rotation. Project onto any three chosen cycle actors. Every projected order is cyclic and all three relative rotations have positive probability. If the lowest rank atom belongs to player \(1\), the allowed rotations force \(2\) before \(3\) whenever player \(1\) receives it. Independence makes that pair's order deterministic unconditionally, excluding one of the other rotations. Relabeling gives the same contradiction whichever atom is lowest.
+
+Let the favorable gains of core actors equal the coordinates of that average (strictly positive because each core actor sometimes loses a positive incoming discount); let other favorable gains exceed their costs in any order. Normalize the adverse state to weight one and write \(r\) for favorable-to-adverse prior odds. The correlated design works at every \(r>1\). At \(r=1\), even weak componentwise core budget inequalities cannot be reached by independent priorities: positive core prices would force equality and the forbidden average. The set of independent cost vectors is compact, since there are finitely many total rank words with at most \(n+1\) atoms per player and continuous cost on the associated compact probability simplices. Hence some \(r_0>1\) is a uniform lower bound for independent implementation. Pick \(1<r<r_0\). If a public announcement were used, every branch with positive adverse posterior would have to deliver exact full adoption and would consequently need its favorable-to-adverse odds at least \(r_0\). Their mean, weighted by the branch probabilities conditional on the adverse state, is at most the initial \(r\), by Bayes' rule. This is impossible. The inequalities have slack, so rational choices of odds suffice for rational payoff tables. With more adverse states, take a prior giving sufficiently small mass to all the other adverse states. The correlated design remains feasible by strict slack, while the public impossibility still follows by weighting odds conditional on the chosen adverse state: the other adverse costs are nonnegative and cannot finance adoption.
+\end{proof}
+
+\paragraph{The number of private components on a cycle.}
+The separating construction even pins down the minimum number of conditional products when odds are sufficiently close to binding on the feasible side: it is \(\lceil k/2\rceil\), with or without free public disclosure when a uniform per-branch cap is imposed. At binding, every product component uses only minimizing rotations. No component supports three different rotations: projecting onto their three distinct starting actors would give all three cyclic relative orders under one product, which the earlier lowest-rank argument excludes. An equal rotation lottery consequently needs at least \(\lceil k/2\rceil\) components. Conversely, pair consecutive rotations, leaving a singleton if necessary. Each adjacent pair is implemented by one independent product: only the actor moving from the first rank to the last needs a two-point rank. Place outsiders first in every component. The target cost is therefore available with \(\lceil k/2\rceil\) components and strict budget slack once \(r>1\). The convex combinations of a bounded number of compact product sets form a compact set, so the lower bound at binding persists for sufficiently small positive slack. The same adverse-weighted odds argument applies to a uniform per-branch cap.
+
+\subsubsection{Three players and arbitrary state weights}
+Here we characterize whether independence ever changes the feasible budget set as the positive reserve vector varies. This is not the same as deciding an arbitrary given budget when that set changes.
+
+Let \(P_\theta\) be the convex hull of pure order-cost vectors, \(S_\theta\subseteq P_\theta\) the cost vectors attainable by independent priorities, and \(P=\sum_{\theta\ne G}\pi_\theta P_\theta\). At a strictly positive price vector \(\lambda\), consider the cost-minimizing face of each \(P_\theta\). On a pair \(i,j\), the cheaper order gives the discount with larger price-weighted value, comparing \(\lambda_i d_{ij}\) and \(\lambda_j d_{ji}\).
+
+If the strict pair preferences are acyclic, all of them can be met simultaneously. When just one edge is strict, its endpoints can be fixed and the third actor independently randomized over the three relative positions, obtaining the whole face. With at least two strict acyclic edges, there are at most two orders; if two, one can mix them by moving one actor independently. When there are no strict edges, the costs are weighted potential differences, every order has the same price-weighted cost, and the face is all of \(P_\theta\), a base polytope after division by the weights. Its relative interior is attained by the argument of Section~\ref{products:sec:nopot}. Each proper face of it is either a single order (a vertex) or the set of mixtures of the two orders of an ordered partition with one two-element block, which differ by one adjacent transposition; such a mixture is attained by moving one actor independently. So the whole face is attained. If the strict preferences form a cycle, one must lose an edge with smallest price advantage. Unless all three advantages tie, there are at most two minimizing rotations, which can again be mixed. If the three advantages tie, the face is a nondegenerate triangle by the determinant argument above, and its independent part is exactly the perimeter.
+
+There is at most one exceptional positive price ray per state. If the two directed cycle products are equal, no strict cycle is possible under any positive prices. Otherwise orient by the larger product and solve the cyclic recursion with unit difference as above. This uniquely fixes the price ray; the stronger orientation has positive edges even if some opposite edges vanish.
+
+\begin{theorem}[Three-player budget neutrality]
+\label{products:thm:three}
+For any finite collection of three-player affine adverse states, whether private independence reduces the set of strict positive budgets can be decided in polynomial bit time. For each of the at most one exceptional price rays per state, take all the weighted minimizing faces at that price. For every deficient triangle \(T\) in that sum, let \(Q\) be the sum of the other convex faces. Independence reduces the budget set if and only if some such test admits a translate of \(-Q\) strictly inside \(T\).
+\end{theorem}
+
+\begin{proof}
+All minimizing faces are in translations of the same plane. Each actual face set is either the convex face or the perimeter of its deficient triangle, in particular is path connected. If a point \(x\) of the sum of the convex faces is missing from the sum of the actual sets, take an extreme point of its decomposition fiber. At most one summand can lie in the interior of a deficient triangle: two interiors permit opposite small displacements preserving the sum. There must be one, since otherwise the point is already attained. Call that triangle \(T\). As the other actual components range over their connected product, the needed \(T\)-coordinate begins in its interior and cannot cross the perimeter without supplying a valid decomposition. It remains in the interior throughout. Taking the convex hull gives \(x-Q\subset\operatorname{int}T\), since the actual sets are compact and convex hulls recover their convex faces. Conversely this containment makes any decomposition into actual components impossible. Containment is three strict rational facet inequalities on the translation, with support maxima of the other faces added separately; strict LP decides it.
+
+For the passage from faces to budgets, every Pareto-minimal point \(x\) of \(P\) has a strictly positive support normal. The closed polyhedral cone of \(P-x\) is disjoint from the compact negative simplex \(\{-d:d\ge0,\sum_i d_i=1\}\). Strict separation gives a nonnegative objective on the cone with strictly positive coordinate weights. Each strict budget feasible by correlation admits a Pareto-minimal vector below it. If no minimizing face has a missing point, this vector is also available to independent priorities. If a positive-price face does have a missing point \(x\), compactness of the independent sum and positivity of the supporting weights show that sufficiently small positive increases of every coordinate of \(x\) are strict budgets feasible only with correlation. A price with no deficient triangles cannot generate such a missing point. This proves the test.
+\end{proof}
+
+\subsubsection{Exact decision with proportional three-player effects}
+\label{products:sec:prop-three}
+A different tractable class is obtained when the matrices \((d_{ij})\) in the adverse states are positive scalar multiples of a common matrix. Cost offsets can differ. Absorb the scalar and the prior of each state into its comparison weight \(w_\theta\) and normalize these weights to sum to one. Let \(P_c=[0,1]^3\cap\{1\le\sum x_i\le2\}\) be the convex hull of cyclic comparisons \((\Pr[1<2],\Pr[2<3],\Pr[3<1])\). Write \(S_c\) for the independent comparison set. The classical three-variable comparison theorem, due to Trybu{\l}a \cite[Theorem~1]{Trybula} in the inequality form of Suck \cite[Theorems~2--3]{Suck} (see \cite[Lemma~2.3]{Compare}), characterizes it by the two inequalities (which already imply membership in \(P_c\))
+\[
+ \min_i(x_i+x_jx_k)\le1,\qquad
+ \min_i((1-x_i)+(1-x_j)(1-x_k))\le1,
+ \qquad \{i,j,k\}=\{1,2,3\}.
+\]
+Coordinate faces of \(P_c\) are contained in \(S_c\), since fixing the order of a pair and placing the third actor in any of the three positions gives the full triangle on that face. On either face \(\sum x_i=1,2\), \(S_c\) equals the perimeter by the rotation argument.
+
+\begin{proposition}[Proportional-state exact comparison set]
+\label{products:prop:proportional}
+For \(s=\max_\theta w_\theta\) the weighted sum of all statewise independent comparison sets is
+\[
+ \sum_\theta w_\theta S_c=
+ \begin{cases}
+  P_c, & s\le 2/3,\\
+  sS_c+(1-s)P_c, & s>2/3 .
+ \end{cases}
+\]
+Consequently the fixed-budget problem for proportional adverse effects is polynomial-time decidable, including in the second regime.
+\end{proposition}
+
+\begin{proof}
+The set \(S_c\) is star-shaped around \((1/2,1/2,1/2)\). Sort the coordinates so \(a\le b\le c\). The first minimum is \(a+bc\). If \(b\le1/2\) this inequality holds on the whole segment to the center; otherwise the product of the two upper coordinates is convex along that segment and the endpoint inequalities suffice. Apply the same argument to the complements. The order of coordinates is unchanged by this radial contraction. A weighted sum of copies of \(S_c\) is thus also star-shaped around the center.
+
+If \(s\le2/3\), group the states into two sets of weights \(u,1-u\) with \(u\in[1/3,2/3]\). Such a group is immediate if one state has this range; otherwise all states have weights below \(1/3\), so add weights until first reaching \(1/3\). On a triangular face, convex pieces \(uT\) and \(x-(1-u)T\) intersect for each \(x\in T\). Their boundaries intersect unless one is strictly contained inside the other. In barycentric coordinates strict containment requires every coordinate of \(x\) to exceed the smaller of \(u,1-u\), impossible. Thus the two perimeters fill each triangular face under addition. Give all states within a group the same comparison vector. The coordinate faces are directly attainable; radial contraction now fills \(P_c\).
+
+For \(s>2/3\) put \(r=1-s\); \(r=0\) is immediate. It suffices to prove \(sS_c+rP_c=sS_c+rS_c\), since the smaller states can all use one common vector. Given \(x=sz+ry\) with \(z\in S_c,y\in P_c\), vary \(y\) at fixed sum subject to \(z=(x-ry)/s\in P_c\). This is an intersection of a box with a plane. At the fixed \(\sum z_i\), at most one of the two comparison inequalities can constrain \(z\). For example, if the sum is at most \(3/2\), the first constraint holds for all \(z\in P_c\): for its smallest coordinate \(a\), \(a+bc\le a+(3/2-a)^2/4\le 3/4\). The other case follows by complements. Choose a valid index for the potentially restrictive inequality at the initial \(z\). Its expression, along any exchange of two coordinates of \(y\), is affine or concave. Thus by successive exchanges it can be made no larger at a vertex of the plane slice: an exchange fixes a coordinate bound without releasing already fixed ones. Such a vertex has at least one \(y\) or \(z\) coordinate at a cube bound. If a \(y\)-coordinate is at a bound, \(y\in S_c\) and we are done.
+
+Otherwise \(z\) lies on a coordinate face. If \(y\) is not yet in \(S_c\), first suppose it violates the upper-sum comparison inequality. While holding \(x\) fixed, move \(z\) in its coordinate face, monotonically increasing its sum, which decreases the sum of \(y\). From a face \(z_i=0\), increase one other coordinate until it reaches one, stopping if \(y\) exits its hole or reaches a coordinate face first. This move stays in \(P_c\) because the remaining coordinate is at most one. On a face \(z_i=1\), at least one other coordinate is at most \(1/2\); move along a straight segment in that face to the vertex raising it to one and setting the other to zero. The sum of \(z\) cannot decrease. Along that segment the raised coordinate changes by at least \(1/2\), enough to push the corresponding coordinate of \(y\) down by more than one if the segment were completed, since \(s/r>2\). Thus before any violation of \(y\in P_c\), \(y\) either meets a coordinate face or ceases to violate the relevant inequality (a lower sum-face crossing would first pass through the central range where that inequality is automatic). Throughout, \(z\) remains in its coordinate face and in \(S_c\). The lower-hole case is symmetric. This establishes equality of the two sums. The second set is a proper subset of \(P_c\): on the upper triangular face the dominant state must use a perimeter point, so at least one aggregate coordinate is at least \(s>2/3\) and the face centroid is missing. The formula and the strict budgets are constant-dimensional algebraic feasibility conditions of bounded degree, so the exact bit-time conclusion follows.
+\end{proof}
+
+\subsubsection{The fixed-budget problem with three players}
+\label{products:sec:exact-affine-three}
+The neutrality criterion asks whether the budget sets are the same. Even when they differ, the exact fixed-budget question has a polynomial-bit-time solution. Take \(Q=P_c\) and \(T=S_c\) from Section~\ref{products:sec:prop-three}. Prior-weighted state costs are an affine map \(C_\theta+M_\theta p\) of the comparisons. In cyclic coordinate order, the three rows of \(M_\theta/\pi_\theta\) are
+\[
+ (d_{12},0,-d_{13}),\qquad (-d_{21},d_{23},0),\qquad
+ (0,-d_{32},d_{31}).
+\]
+Use full adverse-state adoption as in the rest of the paper. Remark (not used below): deterministic targets with fewer adopters in some adverse states would contribute a point or segment, already convex, because other types can be kept inactive on bad-only labels.
+
+\begin{theorem}[Exact affine decision threshold]
+\label{products:thm:affine-decision}
+For three players with arbitrary rational affine adverse tables, a constant favorable reserve and no public disclosure, independent exact feasibility is decidable in polynomial bit time. At four players the same problem is NP-complete, as shown below.
+\end{theorem}
+
+\paragraph{Local directions in the independent set.}
+For \(p\in Q\) let \(\phi_i(p)=p_i+p_jp_k\), where \(j,k\) are the other two coordinates. When \(\sum p\le3/2\), the minimum upper test is automatic: if \(a\) is the smallest coordinate then
+\[
+ a+p_jp_k\le a+(3/2-a)^2/4\le 3/4 .
+\]
+The complementary test is automatic for \(\sum p\ge3/2\). Thus near an interior-of-\(Q\) boundary point of \(T\) we can choose one binding branch, with either \(\phi_i(p)\le1\) or its complementary version, and the other test is strict. This local branch has a smooth regular boundary. Its Hessian on the tangent plane is a saddle: the two coordinates of the product term are freely varying to first order, and their quadratic form has both signs.
+
+On a relative interior of a coordinate face of \(Q\), or of a coordinate edge with \(1<\sum p<2\), both comparison tests have slack. Indeed at \(p=(1,x,y)\) the upper minimum is at most \(x+y<1\) and the lower minimum at most \((1-x)(1-y)<1\), and reflection covers a zero coordinate. At an interior point of a cyclic triangular edge, both directions along the edge are feasible. At a vertex, for example \(p=(1,1,0)\), choose the branch \(\phi_3(p)\le1\); its gradient is the corresponding sum-facet normal, so the local linearized cone is the entire tangent of \(Q\). Every direction in any of these linearized cones is realized by a path \(p+td+o(t)\) in the chosen branch: for weak inequalities add \(t^{3/2}\) times a common strictly inward direction, absorbing the quadratic error. For the cube-boundary cases one may use the direction toward the center, including on a triangular edge. In particular, except at a smooth interior comparison boundary or the interior of a cyclic triangular edge, the chosen local cone is the full convex-hull tangent. All chosen linearized cones are convex polyhedral.
+
+\paragraph{Few exceptional states.}
+First suppose the primitive coefficients are generic in the precise sense specified below. In particular each \(M_\theta\) is invertible, and the independent cost set of each state is an affine image of \(T\). Pick an aggregate cost vector maximizing the minimum of the three budget slacks and decompose it into state costs. Compactness gives a maximizer. Let \(I\) be the set of actors with smallest slack. No sum of chosen local state directions can be strictly negative in every coordinate of \(I\), or following those directions would improve the common slack. Separation of the sum of the convex cones from this open improvement cone supplies a common price vector \(\lambda\ge0\), nonzero and supported on \(I\), with nonnegative price on every state's chosen cone. Normalize \(\sum_i\lambda_i=1\). Whenever the local tangent is the whole convex-hull tangent, the chosen state cost globally minimizes \(\lambda\) on its convex hull.
+
+There can be at most two smooth interior comparison boundaries at the chosen optimum. Otherwise take any three. In cost coordinates each chosen smooth boundary has tangent \(\lambda^\perp\), and has a local graph \(c_\theta+v+h_\theta(v){\bf1}\) over that plane. Transversality follows from \(\lambda\cdot{\bf1}>0\); \(Dh_\theta(0)=0\) and \(D^2h_\theta(0)\) is a saddle by the branch computation and invertible affine map. Choose a strictly negative quadratic direction in each graph. Three directions in the plane are linearly dependent, so rescale them by real coefficients, not all zero, to sum to zero. Each nonzero rescaling still has negative quadratic form. Following the three boundary paths leaves only a common strictly negative second-order change, proportional to \({\bf1}\), in aggregate cost. Every active budget improves, a contradiction.
+
+A state at an interior point of a cyclic edge implies \(\lambda\) is perpendicular to its cost edge direction. We require that any three such directions from distinct states be linearly independent, so at most two such states can occur. A convex exposed face is fully attainable by independent ranks except when it is a whole cyclic triangle. At most one state can expose such a triangle at the same \(\lambda\): we require any two different cyclic edge directions from one state to form a nonsingular triple with any one from another state. These requirements are jointly generic. The relevant comparison-edge direction is \(e_i-e_j\), and its image varies over an open set of three-vectors as that state's six discounts are varied; each row uses at least one independent coefficient. Two different directions in the same cyclic triangle are independent if \(M_\theta\) is invertible. Thus every required determinant is a nonzero polynomial of degree at most three in the primitive discounts. We do not impose these conditions on edges between the two cyclic faces. The number of determinants is polynomial. Combining the three categories, all but at most five states at some maximizer can be treated by their fully attainable, convex, price-minimizing faces.
+
+\paragraph{Enumerating the certificate.}
+In the normalized nonnegative price simplex, enumerate the arrangement cells and their faces given by all pairwise comparisons of pure order costs within each state. It has polynomial size in this fixed dimension. In each cell the exposed state faces are fixed. Enumerate up to five exceptional states, requiring the other faces to be fully attainable. Sum those remaining faces as a rational polytope; its description has polynomial size and can be computed in fixed dimension by refining their normal fans, finding one maximizing vertex per full-dimensional normal cell, and taking the convex hull. In each trial test whether a point in this polytope plus the affine \(T\)-images of the exceptional states lies strictly below the budget. Only a fixed number of real variables and bounded degrees are needed, so fixed-dimensional real algebraic feasibility is polynomial bit time \cite{Ren}. Any accepted trial supplies a true implementation by the cost representation. If strict feasibility holds, the maximizing decomposition and price just proved guarantee an accepted trial. No accuracy relaxation of the test is used.
+
+\paragraph{Safe removal of genericity.}
+There is a uniform computable polynomial \(P\) such that any yes instance of bit length \(N\) has a witness with slack above \(2^{-P(N)}\). To verify this, use the support and cross-state kernel reductions of Section~\ref{products:sec:np}, leaving at most three states with real probabilities. For each possible choice of orders, eliminate the variables of the fixed-dimensional system while leaving its common slack variable free. Fixed-dimensional quantifier elimination produces univariate polynomial guards with coefficient bits polynomial in \(N\), uniformly in these order choices \cite{RenIII}. A nonzero root of any such guard has magnitude at least \(2^{-\mathrm{poly}(N)}\) by the reciprocal root bound. If positive slack is accepted only below the smallest positive root, the signs are constant down to zero, so half this bound supplies a witness. Otherwise an accepted positive value already exceeds the bound.
+
+Add an independent positive increment of at most \(\delta\) to each adverse discount and add its own row sum to the actor baseline. Every adverse cost weakly increases, so a no instance remains no. Any actor's total weighted costs increase by at most \(2\delta\), so taking \(2\delta<2^{-P(N)}\) also preserves yes. To attain genericity deterministically, consider the finitely many translated nonzero determinant polynomials in the increments. If there are \(J\) polynomials, choose \(3J+1\) distinct rational grid points between zero and \(\delta\). Assign the increments one at a time. For any currently nonzero polynomial, at most three choices make its specialization identically zero: a nonzero coefficient as a polynomial of the current increment has degree at most three. Hence some grid choice preserves every polynomial. Test this condition on the coefficient lists at each step. Total degree is at most three, and coefficient list sizes and bit lengths are polynomial. The resulting rational primitives have polynomial bit length and satisfy all genericity requirements. The exact generic algorithm therefore returns the original answer. This proves the three-player part of Theorem~\ref{products:thm:affine-decision}.
+
+\subsubsection{Four players: affine hardness}
+\begin{proposition}
+\label{products:prop:four}
+With four players, even strictly positive pairwise discounts in every adverse state, a uniform prior, and the promise that two components suffice, exact independent feasibility is NP-complete. The hardness holds with unary rational payoff numerators and denominators.
+\end{proposition}
+
+\begin{proof}
+Use the unit item table \(D_i(S)=10+m_i-\sum_{j\in S}d_{ij}\), with
+\[
+ m=(1,13/2,9/2,2),\qquad
+ d=\begin{pmatrix}0&1&1&2\\3&0&1&3\\3&2&0&1\\1&1&3&0\end{pmatrix}.
+\]
+All entries of the resulting cost table are positive, strictly decreasing with additional adopters. Enumerating the \(24\) orders gives exactly two with total \(40\): \(1342\) and \(4123\). Their vectors are \(10{\bf1}\pm(1,-1/2,3/2,-2)\); the next total is \(41\). The program \texttt{check\_affine.py} (Section~\ref{sec:scope}) verifies these finite statements and row ranges at most seven. Removing any one actor leaves different orders, so the hybrid argument gives \(\alpha\beta\le3\delta\), and the modal rounding changes an allowed order with probability at most \(13\delta\).
+
+Scale item tables by the rational partition weights and repeat the unary rational calibration above with \(10A\) instead of \(8A\). Choose \(M>10\max a_t+7\) and use the same inversion-cost calibration formula with four actors. Individual calibration deviations are at most six. Summing the four strict budgets leaves \(\sum a_t\delta_t+\sum\gamma_t<4\eta\). Majority rounding whole item orders and replacing calibration orders by the canonical one increases any actor's cost by at most \(91(4\eta)\). Thus each rounded cost is below \(10A+365\eta\). In a rounded deterministic assignment with signed imbalance \(\Delta=\sum_{1342}a_t-\sum_{4123}a_t\ne0\), actor~3 (if \(\Delta>0\)) or actor~4 (if \(\Delta<0\)) exceeds \(10A\) by at least \(3/(2L)>365\eta\), impossible. Balanced assignments are strict implementations. A fair mixture of the two allowed orders in every item state always works with two products. The NP upper bound already proved applies to this subclass.
+\end{proof}
+
+\paragraph{Why pairwise hardness needs four players.}
+The item tables of Theorem~\ref{products:thm:cliff} are not pairwise: \(D_i(\varnothing)-D_i(\{j\})-D_i(\{k\})+D_i(\{j,k\})=\pm2\ne0\). With pairwise effects and three players, \(123\) and \(321\) cannot be the only orders of minimal total cost, since \(123\) beats \(132\) iff \(d_{32}>d_{23}\) and \(321\) beats \(231\) iff \(d_{23}>d_{32}\). With three actors the only pair of orders not joined by a one-actor move is a reverse pair, so the rigidity mechanism of Theorem~\ref{products:thm:cliff} cannot be built from pairwise effects at three players. The orders \(1342\) and \(4123\) of Proposition~\ref{products:prop:four} are not joined by a one-actor move and are not reverses of each other.
+
+\section{Shared-weight potentials: an exact target test}
+\label{sec:potential}
+The cost-only result in Section~\ref{sec:products} can accommodate potential weights that vary by adverse state, because the favorable gains are constant and targets are full adoption. Here favorable gains also depend on peers and target probabilities can be interior. The common system of player weights is a new hypothesis that allows us to sum stage gains across states.
+
+\subsection{Model and exact test}
+Let \(N=\{1,\ldots,n\}\). The finite state set is partitioned into nonempty sets of favorable states \(\mathcal G\) and adverse states \(\mathcal B\), with strictly positive probabilities \(\pi_\theta\). Write \(m=|\mathcal G|+|\mathcal B|\). The players choose actions \(0\) and \(1\), with \(1\) called adoption. Payoff differences are weakly increasing in rival adoption. In a favorable state every player strictly prefers adoption at every rival profile; in an adverse state every player strictly prefers nonadoption at every rival profile. There is no public disclosure or correlated private draw. Signals are finite unless stated otherwise; the least equilibrium is the least Bayesian Nash equilibrium in the pointwise order on strategies, in which indifferent types do not adopt.
+
+Represent each state by its multilinear extension on the cube. We assume common positive player weights \(w_i\) across states, with positive adoption gain \(w_i\partial_i U_g(z)\) in \(g\in\mathcal G\) and positive adoption loss \(w_i\partial_i W_b(z)\) in \(b\in\mathcal B\). The potentials vanish at zero; \(U_g\) is monotone supermodular and \(W_b\) monotone submodular. Both are multiaffine, so along an axis the corresponding own derivatives are constant. Their signs are strict on the cube. Common weights mean that dividing a player's own incentive by \(w_i\) has the same effect in every state. No product functional form is imposed on either potential.
+
+A target consists of an adoption vector \(x^g\) in each favorable state and \(y^b\) in each adverse state, in \([0,1]^n\). For any vector \(z\), let \(z_{-I}\) zero the coordinates of \(I\), and define
+\begin{equation}
+ F(I)=\sum_{g\in\mathcal G}\pi_g\bigl[U_g(x^g)-U_g(x^g_{-I})\bigr]
+      -\sum_{b\in\mathcal B}\pi_b\bigl[W_b(y^b)-W_b(y^b_{-I})\bigr].
+ \label{potential:eq:subset}
+\end{equation}
+Call \(i\) active if \(\sum_g x_i^g>0\). We require \(y_i^b=0\) for all \(b\) whenever \(i\) is inactive. Equivalently, weak singleton cuts already imply this. Finally, for every \(i\) check
+\begin{equation}
+ L_i=\sum_g\pi_g(1-x_i^g)\partial_iU_g(x^g)
+      -\sum_b\pi_b(1-y_i^b)\partial_i W_b(y^b)\le0 .
+ \label{potential:eq:low}
+\end{equation}
+This is the expected gain of a single pooled nonadopter label, after dividing by the weight \(w_i\) and before dividing by its probability. A label of total mass zero gives the zero inequality.
+
+\begin{theorem}
+\label{potential:thm:main}
+A target is attainable by conditionally independent private signals in the least equilibrium if and only if \eqref{potential:eq:low} holds and \(F(I)>0\) for every nonempty subset of active players, with no adverse adoption by an inactive player. The same characterization holds even if arbitrary standard Borel signal spaces are allowed. The closure of attainable targets replaces the strict cuts by weak cuts, without changing \eqref{potential:eq:low}. Every exact target and every target in the closure can be implemented or approached, respectively, with at most \(n+m\) labels per player. When there are two states the construction uses at most \(2n-1\) paid stages in total.
+\end{theorem}
+
+The decision test is polynomial bit time on explicit rational input, including if only the payoff tables and not the common potential weights were supplied. Assessment of the cuts does not require enumeration when a rational submodular value oracle of polynomial bit complexity is available.
+
+\paragraph{Relation to sequential obedience.}
+The inequalities of Theorem~\ref{potential:thm:main} are not new. Morris, Oyama, and Takahashi \cite[Appendix~A.4, Proposition~A.2]{MOT} characterize strict sequential obedience in potential games by comparisons of expected potentials, one for each set of players deviating to nonadoption. Divide each player's gains by the common weight \(w_i\), so that the favorable potentials are \(U_g\) and the adverse ones \(-W_b\). For a statewise product outcome, independence and the multilinear extension make their comparison for a set \(I\) of active players exactly \(F(I)>0\); inactive players drop out, and their obedience condition for the recommendation of nonadoption is \eqref{potential:eq:low}. Their Theorem~A.1(1) then gives necessity for every information structure, correlated or not, so the characterizing inequalities and their necessity are theirs; the direct proof of necessity below is included for completeness. Their implementing information structures correlate the players' signals through a drawn order and a common counter, and their sufficiency result needs a grain of dominance that our targets need not have. What is new here is sufficiency with conditionally independent signals in the class of common signs and common weights, the bound of \(n+m\) labels per player uniformly up to the boundary of the feasible set, which bears on their question on the smallest number of types \cite[Section~6.5]{MOT}, the backward construction of Section~\ref{potential:sec:reverse}, and the closure statement.
+
+For one favorable state with constant gains and full adoption as the target, Section~\ref{products:sec:nopot} shows that independence costs nothing when adverse costs are weighted potential differences, even with weights that vary across states; with common weights its test coincides with our cuts. In \cite{PrivCorr}, a bad-state potential that is not sign-definite forces dependent messages, with a cost given by a principal partition; the common-sign restriction here is what removes that cost. In the two-player games of \cite{Limit}, with opposite favorable states, each state alone is a weighted potential, but common weights across the two states hold exactly when \(b_1b_2=d_1d_2\) in the notation of Section~\ref{numbers:sec:logs}; the unbounded alphabets found there need \(b_1b_2>d_1d_2\). Common signs without common weights are covered by neither text.
+
+\subsection{Why the subset cuts are necessary}
+Given a private design, start the increasing best-response sequence at the all-zero strategy and switch a type to adoption only at a strictly positive gain. In a standard Borel model conditional expectation and bounded convergence show that the union over all finite rounds is the least equilibrium: strictly positive limiting gains eventually become strictly positive, and any other equilibrium dominates the increasing iterates. Ties at zero do not activate. In each round, pool each player's newly active types and serialize the players within that round, which can only increase incentives. Before a pooled label activates, let \(z^\theta\) denote the vectors of statewise probability mass already active. Conditional independence gives the actual rival distributions in every state. The weighted expected gain of that label is therefore strictly positive:
+\begin{equation}
+ \sum_g\pi_g\partial_iU_g(z^g)\,\Delta x_i^g
+   -\sum_b\pi_b\partial_iW_b(z^b)\,\Delta y_i^b >0
+ \label{potential:eq:stage}
+\end{equation}
+whenever the activation block has positive mass. This is after division by the common player weight and before division by the label probability. In particular, an actor with any positive adverse activation must have some favorable activation.
+
+Sum \eqref{potential:eq:stage} over the moves of players in \(I\). If the complement of \(I\) were already at its final probabilities, all favorable contributions would weakly increase, and all adverse losses would weakly decrease. With the complement fixed, each term telescopes in the appropriate state potential. The resulting bound is exactly \(F(I)>0\), since a nonempty active subset has at least one block with positive strict gain. The same argument sums the countable chronology: bounded gains and total probability mass bound the absolute sum. Finally, pooling the nonadopting labels and evaluating their gain at the final profile gives \eqref{potential:eq:low}. Continuity gives the weak cuts in the closure.
+
+\subsection{Construction by reversing the schedule}
+\label{potential:sec:reverse}
+We give the weak construction first. Run probability mass backward from the desired profile, maintaining \(F(I)\ge0\) for every subset at the current residual profile. When player \(i\) has adverse mass remaining, its singleton inequality ensures that it still has some favorable mass. Select one \(g\) and one \(b\) where these masses are positive. Reduce \(x_i^g\) by \(t\) and reduce \(y_i^b\) by \(\rho t\), with
+\[
+ \rho=\frac{\pi_g\partial_i U_g(x^g)}{\pi_b\partial_i W_b(y^b)}>0.
+\]
+Both derivatives are fixed on the move. This paid move preserves \(F(I)\) for every \(I\ni i\) and weakly decreases the cuts for sets not containing \(i\). Indeed, for \(i\notin J\) its derivative in \(t\) is
+\[
+ \pi_g\partial_iU_g(x^g_{-J})-\rho\pi_b\partial_iW_b(y^b_{-J})\le0 .
+\]
+Stop when a chosen state coordinate reaches zero or a cut would become negative. Zero coordinates are never increased in reverse.
+
+\paragraph{Tight sets that cannot obstruct one another.}
+The lattice of tight sets and the reduction to a smaller tight set are standard for submodular functions \cite{Edmonds,Fujishige}; in the special case of one favorable state with constant gains and full adoption, the cuts reduce to the classical condition for a base of the submodular function \(\sum_b\pi_bW_b\) to lie below the vector of favorable credits. The function \(I\mapsto F(I)\) is submodular. Zeroing a complement preserves supermodularity or submodularity of the set restriction; the first term of \eqref{potential:eq:subset} and the negative of the second term thus both contribute submodular functions. Since \(F\ge0\) and \(F(\varnothing)=0\), the tight sets \(\{I:F(I)=0\}\) are the minimizers of \(F\) and are closed under union and intersection. If disjoint sets \(S,J\) are both tight, their submodularity inequality is an equality. It is the sum of nonnegative cross effects from each state separately; all these effects are then zero.
+
+More explicitly, in a favorable state the cross term for disjoint \(S,J\) is the extra potential gain from adding \(S\) with the \(J\) coordinates already present. Add the coordinates of \(S\) one at a time, adding \(i\) last. Each term in the difference is nonnegative by supermodularity, so \(x_i^g[\partial_iU_g(x^g)-\partial_i U_g(x^g_{-J})]=0\). The analogous term on the adverse side is \(y_i^b[\partial_i W_b(y^b_{-J})-\partial_i W_b(y^b)]=0\). Thus for a paid move in \(S\), any disjoint tight \(J\) stays tight without blocking: both relevant chosen coordinates are positive, and their payoff derivatives match those with \(J\) removed. This remains true throughout the one-axis move. Moreover, \(\tfrac{d}{dt}F(J)\) is constant along the move. If a disjoint \(J\) with \(F(J)>0\) reached zero before a chosen coordinate is exhausted, then at that moment \(S\) and \(J\) would both be tight with both chosen coordinates positive, so the derivative would vanish, a contradiction. Hence every obstructing \(J\) meets \(S\) in players with residual mass.
+
+\paragraph{Clearing a smaller block.}
+Use a recursive stack whose root is all players. Each nonroot block \(S\) is tight when called and stays tight throughout its own moves. In a block, choose a player \(i\) with remaining adverse mass and keep it pending until that mass is exhausted. Continue on available favorable and adverse coordinates of \(i\), unless a tight cut \(J\) excluding \(i\) would block further progress. At the root call \(J\) as a new block. Otherwise any obstructing \(J\) meets \(S\), as disjoint tight cuts do not block. Call \(S\cap J\), a tight proper subset which excludes \(i\).
+
+Discard an actor with no residual mass in any state from all the current cuts. Consequently a nonempty tight intersection has some adverse mass: strict monotonicity of the favorable potentials rules out a positive favorable mass in a tight block with no adverse mass. If an intersection consists solely of already discarded coordinates, the two blocks are effectively disjoint, so this case cannot block. When a tight child finishes, its adverse quotas are all zero; its tight equality and positive favorable derivatives then force all its favorable quotas to be zero as well. Resume the pending parent move. The obstruction \(J\) is then inactive: \(S\cap J\) has no residual mass, so \(J\) acts as the tight set \(J\setminus S\), which is disjoint from \(S\). The recursion clears adverse mass everywhere in finitely many steps: each child first selects an actor distinct from the first actors of all earlier calls and from every actor of the root call: an earlier call is either an ancestor, whose pending actor the child excludes and whose earlier actors have no adverse mass left, or completed, in which case its whole block has no residual mass. It must exhaust that actor before returning. There are at most \(n-1\) child interruptions. Each positive paid step ends at one of these interruptions or a state-coordinate exhaustion. For a player, no more than \(m-1\) exhaustion steps are possible. If every one of its \(m\) coordinates is exhausted by paid moves, the last favorable and adverse coordinates must reach zero simultaneously, because a player with only adverse mass would violate its singleton cut and good-only mass is not removed by a paid move. For two states, the coordinate-exhaustion count thus totals at most \(n\).
+
+After all adverse mass is exhausted, remove leftover favorable mass, one good-only stage for each eligible player, with all its remaining favorable coordinates grouped together. Reverse the resulting list. A paid stage is now one proposed private label for the player taking the move. It has exactly its listed probability increments in the two specified states and zero in other states. Good-only and final low labels complete the coordinate totals. No actor needs more than \((m-1)+(n-1)+1+1=n+m\) labels. The construction uses no public randomization and no cross-player dependence.
+
+\subsection{Strictness, closure, and computation}
+If all required cuts are strict, multiply all favorable potential contributions by a common factor \(q<1\) sufficiently close to one to retain the weak cuts. Construct the preceding weak schedule using this harder financing test. At the true favorable gains each paid or good-only label has strictly positive gain against its planned predecessors. The pooled low labels satisfy \eqref{potential:eq:low} at the true endpoint, not at the harder artificial game. This yields the least equilibrium: the intended active labels are strictly profitable at the endpoint by complementarity, and the intended low labels are not strictly profitable there. Thus the planned profile is a fixed point of the tie-low best response and bounds the least equilibrium from above. Stepwise strict adoption forces every planned active label from below.
+
+For a weak target, retain each favorable stage increment. In forward order compute its old adverse payment before the reverse construction is modified. Replace that payment by \((1-\epsilon)\) times its old value, denominated at the new adverse prefix loss. In other words, divide the smaller payment by the adverse loss evaluated against the now-earlier adopters. By induction the new adverse prefixes are no larger than the old ones, so the loss per unit is weakly larger and each new adverse increment is no larger. All active labels become strictly profitable. By continuity and strictly positive adverse denominators the new schedule converges to the old one as \(\epsilon\) tends to zero. Favorable endpoints are unchanged. The pooled low inequality can only improve, because both the adverse nonadopter mass and its per-unit loss weakly rise when adverse adoption is reduced. This proves the closure claim with the same label bound.
+
+\paragraph{What is polynomial.}
+With all payoffs supplied explicitly, test for common weights (the weighted-potential test of \cite{MS}) by finding positive \(1/w_i\) such that the scaled payoff differences have zero square curls in each state. These are linear equations; a normalization and a positive common slack decide the problem by rational LP. The resulting weighted potentials are obtained by summing along any path; square curls make them path independent. Given rational potentials, \eqref{potential:eq:subset} is submodular and rational. Enumerate subsets on an explicit payoff input or, for a succinct value oracle, use polynomial-time submodular minimization \cite{IFF}, contracting \(i\) to distinguish nonempty sets from the trivially tight empty set. Strict and weak comparisons are both exact. In the construction, event times are affine roots with rational coefficients at rational stages and a rational endpoint. This gives an exact rational construction, but we do not claim a uniform polynomial bound on the bit lengths of the constructed probabilities with a growing state count.
+
+\paragraph{Scope.}
+The signs are common across players in each state, and the weights are the same across states. The theorem does not constrain an experiment that allows correlated private draws and does not assert that every information structure in a nonpotential game can be compressed. Its conclusion is a complete description of the independent outcome set in the stated class, not a test for optimality of a particular designer objective.
+
+\subsection{A pairwise constraint that cannot be dropped}
+\label{potential:sec:pair}
+Take three players and two equally likely states with weights all equal to one. The potentials are
+\begin{align*}
+ U(x)&=x_1+2x_2+3x_3+\tfrac12x_1x_2+\tfrac14x_1x_3
+       +\tfrac34x_2x_3+\tfrac1{16}x_1x_2x_3,\\
+ W(y)&=3y_1+4y_2+5y_3-\tfrac14y_1y_2-\tfrac12y_1y_3
+       -\tfrac34y_2y_3+\tfrac18y_1y_2y_3.
+\end{align*}
+These are sign-definite and satisfy their respective cross-derivative restrictions throughout the cube. At \(x=(1/4,1/4,1/4)\) and \(y=(1/10,2805/20116,1/16)\), all low inequalities are strict, while the \(\{1,2\}\) cut alone is tight. The reverse routine uses paid moves \(1,2,1,3\). The pair cut \(\{1,2\}\) is tight from the start and stays tight while player 1 moves; player 1 must pause when the singleton cut of player 2 becomes tight, clear player 2, and then return. Increasing \(y_2\) by \(1/1000\) violates only the pair cut; neither singleton constraints nor total potential detect the failure. Reducing \(y_2\) by the same amount gives an exactly attainable strict target. A separate four-state fixture in the program \texttt{check\_multistate.py} uses different potentials in every state and passes all strict activation incentives, without requiring identical copies or a constant reserve state.
+
+\section{Hidden correlation: a sharp bound on scenarios}
+\label{sec:seeds}
+Return to the cost-only model of Section~\ref{sec:products}, but allow conditional mixtures of products. The two-component promise in the hardness reduction is not a uniform bound for arbitrary games. The result here identifies the worst-case cap, counting hidden scenarios rather than observed labels.
+
+\subsection{The upper bound}
+There are \(n\) players with binary actions and finitely many states with positive priors. In the \emph{favorable reserve state} \(G\) player \(i\)'s adoption gain is a constant \(g_i>0\). The game is \emph{cost-only}: in every other (adverse) state adoption yields \(-c_i(S)\le0\), where \(S\) is the set of adopting rivals and \(c_i\) weakly decreases in \(S\). The outcome is the least Bayes--Nash equilibrium, reached by iterating smallest best responses from all-zero play; a target is implemented exactly if this equilibrium equals it with probability one. A conditional \(K\)-component design represents each state's private law as a mixture of at most \(K\) product laws. We call each component a hidden scenario; in Section~\ref{sec:tiers} and in \cite{Seed} the least such \(K\) is called the hidden support. The main target is full adoption in all states. For the upper bound we also allow a deterministic target coalition in each adverse state, retaining full adoption in \(G\).
+
+\begin{theorem}
+\label{seeds:thm:main}
+Any exact least-equilibrium target in this class that unrestricted private correlation can implement can be implemented with at most \(n\) components per state. For every \(n\ge17\), and for \(n=11,14,15\), there is a rational game with one adverse state and pairwise-additive adverse costs whose full-adoption target requires exactly \(n\) adverse components. The lower bound holds with a strictly positive reserve margin and survives free public disclosure under a uniform conditional cap.
+\end{theorem}
+
+The upper bound combines the order representation of \cite[Theorem~1]{MOT}, by which an implementable outcome is induced by a lottery over activation orders, with a Carath\'eodory count on the cost face, in the spirit of the signal bound of \cite{KG}; the new step is the exposed face that lowers the count from \(n+1\) to \(n\). Morris, Oyama, and Takahashi leave open the smallest number of \emph{types} needed for implementation \cite[Section~6.5]{MOT} and show that any fixed bound on types fails as the probability of the dominance state vanishes \cite[Supplemental Appendix~B.2.4, Proposition~B.5]{MOT}. We count hidden product components at a fixed prior with arbitrary observed alphabets; for two players and finite alphabets the number of components of a joint law is its nonnegative rank \cite{CR}. The lower bound raises the count \(\lceil k/2\rceil\) on directed cycles of Section~\ref{products:sec:affine} to exactly \(n\). The entropy, rather than the support, of a hidden seed is measured in \cite{HiddenRand}.
+
+\begin{proof}[Upper bound]
+The first-activation argument in the proof of Lemma~\ref{products:lem:cost} does not use independence, so it applies to any private design and to each target coalition. In each adverse state the serialized order gives a vector in the convex hull of the prescribed adopters' order costs (zero on inactive actors). Summing strict own-label incentives places the prior-weighted adverse costs strictly below the favorable budgets \(\pi_Gg_i\). Replace each state's vector by a Pareto-minimal vector weakly below it in the same polytope. Its polyhedral tangent cone is disjoint from the compact negative unit simplex; strict separation gives a strictly positive price at which it minimizes cost (as in the proof of Theorem~\ref{products:thm:three}). The exposed face has dimension at most \(n-1\), giving a mixture of at most \(n\) orders by Carath\'eodory.
+
+Use that mixture as the hidden order in each adverse state. Give each position a state-and-order private label. In \(G\) draw independently, paying each active label's expected adverse cost plus a strictly positive crumb from its own marginal, and use a pure favorable label for the rest. Inactive labels occur only in adverse states and have nonnegative costs, so remain inactive. All planned active labels strictly prefer to adopt against their predecessors, and the least equilibrium reaches the target. Each deterministic order is one product.
+\end{proof}
+
+\subsection{The minimum-order face}
+In the lower bound the adverse state \(X\) has costs \(a_i-\sum_{j\in S}b_{ij}\), with \(a_i=\sum_{j\ne i}b_{ij}\) and \(b_{ij}\ge0\). We minimize the total cost over all activation orders. Changing a single actor's position with every other relative order preserved is called an insertion.
+
+\begin{lemma}
+\label{seeds:lem:hybrid}
+Suppose each minimum order \(\sigma\) is assigned a restriction tuple \(\tau(\sigma)\) from a finite set, and \(\tau(\sigma)=\tau(\sigma')\) whenever the minimum orders \(\sigma,\sigma'\) differ by a single insertion. Under a product priority law with nonminimum mass \(\delta\), the product of the probabilities of any two distinct minimum tuples is at most \((n-1)\delta\). In particular, a product supported on minimum orders has only one tuple.
+\end{lemma}
+\begin{proof}
+Draw two independent complete priority vectors. Replace coordinates of the first by coordinates of the second, one at a time, using a fixed tie rule. Every intermediate has the same product law. If the endpoint tuples are distinct and minimum, one of the \(n-1\) intermediates must be nonminimum, or a single insertion would connect distinct minimum tuples. A union bound proves the claim.
+\end{proof}
+This is the order-rigidity inequality of Section~\ref{products:sec:cliff}, restated for tuples. In our games the cost vector of a minimum order depends only on its tuple, since additive costs depend only on the local orders.
+
+\subsubsection{Building blocks}
+Use signed weights on the lexicographic pairs \(i<j\): a positive weight \(w\) gives \(b_{ji}=w\), a negative weight gives \(b_{ij}=-w\), and the reverse discount is zero. Two seven-player blocks are
+\[
+\begin{split}
+ A:\;&(0,-1106,-935,5034,3716,-6580,-4021,-3007,-2331,3773,247,\\
+ &\quad-1160,-3929,2513,1892,3921,-2377,-5328,-4844,7410,2781),\\
+ B:\;&(-95,210,-327,1082,813,-1682,-839,-1535,-542,542,567,\\
+ &\quad-442,-817,912,714,1303,-422,-1798,-1359,1870,486).
+\end{split}
+\]
+The actors shared across blocks are \(1,2,5\). For a six-player block \(C\) take weights
+\[
+ (3,-4,0,-4,0,4,-2,-3,3,4,-4,1,3,-26,-3)
+\]
+and identify its local actors \(6,4,1\) with shared actors \(1,5,2\), respectively. The minimum local orders partition by their shared sequence as follows.
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+Block&Shared order&Minimum local orders\\
+\midrule
+\(A\)&152&1645327, 1653742, 3674152, 3716452, 4153267\\
+     &125&3741265\\
+     &215&3742165\\
+\(B\)&152&1645327, 3674152, 3716452, 4136527, 4153267\\
+     &125&4132657\\
+     &215&3742165\\
+\(C\)&152&364512, 523641, 645231, 653412\\
+     &125&523614, 653142\\
+     &215&523164\\
+\bottomrule
+\end{tabular}
+\end{center}
+The minimum cost totals are \(20235,5356,11\). These finite assertions are checked by exact enumeration and independently by subset dynamic programming in the program \texttt{check\_guards.py}. Specifically, maximum total discount on \(S\) equals the maximum over choices of the last actor \(i\) of the optimum on \(S\setminus\{i\}\) plus \(\sum_{j\in S\setminus\{i\}}b_{ij}\). Following all maximizing predecessors gives the table. Deletion of each actor in turn confirms that in \(A\) the only insertion between distinct minima exchanges its \(125,215\) orders; in \(B\) that exchange is impossible. Within each group of fixed shared order, no two minima in any block are insertable.
+
+\subsubsection{Gluing the blocks}
+Take \(b_A,b_B\ge1\) copies of \(A,B\) and \(c\ge0\) copies of \(C\). Identify the three shared actors and keep all other actors disjoint. Give each \(A\) weight \(1/b_A\), each \(B\) weight \(1/b_B\), and each \(C\) weight \(t/(1+c)\) for a sufficiently small rational \(t>0\); add all cost tables. Any compatible tuple of local minima is attainable: order the shared actors and concatenate local subsequences in each of their four gaps. Conversely, a globally minimizing order must restrict to local minima with the same shared order. These local orders are the restriction tuples. The \(A\) guard prevents an insertion between the shared order \(152\) and either alternative. The \(B\) guard prevents an insertion between \(125\) and \(215\). With shared order fixed, the within-group tests prevent every change of local tuple. Thus Lemma~\ref{seeds:lem:hybrid} applies.
+
+The face of minimum costs has dimension \(n-1\). First, in the shared order \(152\), the five private-cost vectors of each seven-player block span affine dimension four, and the four in \(C\) span dimension three. Thus that global group spans the graph of an affine map from the \(n-3\) private coordinates to the three shared ones, obtained by summing the local affine maps. Next choose a vector in each new shared order \(125,215\). From its shared coordinates subtract the values that the old affine map predicts at its private coordinates; since total cost is constant on the face, these residuals lie in the plane of zero-sum shared vectors. The two residual vectors are independent: for one copy each of \(A,B\), take the base old vector, its eight one-block variations, and the two new points. Their difference matrix in eight private coordinates and common coordinates \(2,5\) has determinant of absolute value
+\[
+ 1626336796461784796633310747638568 .
+\]
+The exact minors and this determinant are computed by the program \texttt{check\_guards.py} (Section~\ref{sec:scope}), for one copy of each of \(A\) and \(B\). The sums of the \(A,B\) weights are kept equal to one, so replication preserves the residuals. The \(C\) contributions perturb them proportionally to \(tc/(1+c)\). A small positive rational \(t\) retains the nonzero minor; a reciprocal root bound on the at-most-quadratic determinant gives such a choice with polynomial bit length. Therefore the full dimension is \((n-3)+2=n-1\). The actor count \(n=11+4k+3c\), \(k=b_A+b_B-2\ge0\), covers all the sizes in Theorem~\ref{seeds:thm:main}.
+
+\subsection{When strict implementation needs the full cap}
+Each product law supported on the minimum face has one deterministic cost vector. A point outside the affine hull of every \(n-1\) such vectors therefore requires \(n\) products at binding. We construct one explicitly and retain this requirement with strict reserve slack.
+
+Clear the rational scale denominators so all adverse costs are integers, and let \(B_0\ge1\) bound every coordinate of every order cost. Put \(d=n-1\), project onto \(d\) coordinates with the verified affinely independent simplex, and let \(x_0\) be that simplex's barycenter. Any affine hull of at most \(d\) projected order vectors satisfies a nonconstant integer affine equation with coefficients bounded by \(M=d!\,(1+B_0)^{d}\). Indeed, if the points have affine rank \(r\le d-1\), choose \(r+1\) affinely independent ones \(p_0,\ldots,p_r\) and a set \(J\) of \(r\) coordinates on which \(p_1-p_0,\ldots,p_r-p_0\) have a nonzero \(r\times r\) minor, and any coordinate \(j\notin J\). The determinant of the \((r+2)\times(r+2)\) matrix with rows \((1,y_{J\cup\{j\}})\) and \((1,p_{l,J\cup\{j\}})\), \(l=0,\ldots,r\), is an integer affine function of \(y\) vanishing at every \(p_l\), hence on the hull; its \(y_j\)-coefficient is \(\pm\) that nonzero minor, and every coefficient is an \((r+1)\times(r+1)\) determinant with entries in \([0,B_0]\cup\{1\}\), so at most \((r+1)!(1+B_0)^{r+1}\le M\). Choose an integer \(Q>(d+1)M\), large enough that \(x=x_0+(Q^{-1},\ldots,Q^{-d})\) stays in the simplex interior (a standard cofactor bound on its inverse gives a sufficiently large \(Q\)). Substitution into any of those equations, followed by multiplication by \(d+1\), gives a nonzero integer polynomial in \(1/Q\) with leading coefficient smaller than \(Q\). The rational root theorem excludes equality. The absolute affine residual is at least \(1/[(d+1)Q^d]\), so the \(\ell^\infty\) distance to every excluded hull is at least
+\[
+ \Delta_0=1/[(d+1)d M Q^d].
+\]
+Lift \(x\) by the fixed total cost to a rational vector \(z\) on the minimizing face. All scales, size bounds, and chosen rationals need only polynomial bit length.
+
+Let \(X,G\) be equally likely and give each actor favorable gain \(g_i=z_i+\eta\), with small rational \(\eta>0\). The simplex mixture of \(n\) deterministic orders is exactly implementable with strict funding. Suppose fewer products suffice. Let \(\bar z\) be their adverse expected cost. Since \(\bar z_i<z_i+\eta\) and its total cost is no smaller than the minimum, it lies within \(n\eta\) coordinatewise of \(z\), and its nonminimum mass is at most \(n\eta\), by integer score gaps. For a component with nonminimum mass \(\delta\le1/2\), one modal minimum tuple has mass at least \(1/(2R)\), where \(R=7^{b_A+b_B+c}\) bounds the number of tuples. Every other minimum tuple then has probability at most \(2R(n-1)\delta\) by Lemma~\ref{seeds:lem:hybrid}. Rounding this component to its modal tuple changes any coordinate by at most \(3B_0nR^2\delta\). For \(\delta>1/2\), any minimum tuple satisfies the same bound by the cost range. Averaging yields a mixture \(y\) of at most \(d\) deterministic minimum vectors with \(\|y-\bar z\|_\infty\le3B_0n^2R^2\eta\), hence \(\|y-z\|_\infty\le(3B_0n^2R^2+n)\eta<10(B_0+1)n^2R^2\eta\); projection does not increase the \(\ell^\infty\) distance. Choose
+\[
+ 0<\eta<\frac{\Delta_0}{10(B_0+1)n^2R^2}.
+\]
+This contradicts the excluded-hull distance. Hence \(n\) products are necessary at strict slack.
+
+Suppose a free public signal \(a\) is drawn first and, conditional on \(a\) and on each state, the private law is a mixture of at most \(d\) product laws (a \emph{uniform conditional cap} of \(d\)). Then every adverse-positive branch would need favorable-to-adverse odds strictly above one: at odds at most one, its realized cost would fit below \(g\), just ruled out. But the average of these odds, conditional on the adverse state, cannot exceed the original odds one. Branches with no adverse mass do not contribute. Thus public disclosure does not reduce this uniform cap; we do not claim an expected-log bound. The same odds-averaging argument appears in the proof of Theorem~\ref{products:thm:network} and in Section~\ref{tiers:sec:public}.
+
+For \(n=2\) one product realizes every lottery over the two orders (the two-player paragraph of Section~\ref{products:sec:cliff}), so the cap \(n\) is not attained there; we do not know the worst-case cap for \(3\le n\le10\) and \(n=12,13,16\). Binary actions are essential for the cap: in multilevel cost-only games with two players the number of hidden product components can grow as the inverse of the incentive bonus (Theorem~\ref{tiers:thm:many}), whereas here it never exceeds \(n\), for every bonus.
+
+\section{Exact numerical barriers}
+\label{sec:numbers}
+The no-disclosure algorithm for three affine players in Section~\ref{sec:products} relies on its budget structure. We change that structure in two distinct ways. First, a public announcement can separate the state masses into branches. Second, even without a public signal, different players can favor adoption in different states. The two variations produce different exact numerical comparisons.
+
+\subsection{Public disclosure and a sum of square roots}
+\label{numbers:sec:radicals}
+\begin{theorem}
+\label{numbers:thm:sqrt}
+There is a polynomial many-one reduction from comparing \(\sum_j\sqrt{d_j}\) with an integer \(K\), for positive integer \(d_j,K\), to exact full adoption with free public disclosure and conditional product private signals. The game has three binary players, one constant favorable state, one directed-cycle adverse state, and adverse calibration states with constant costs. All inputs are rational. The optimal weak reserve threshold in this family can have algebraic degree exponential in the number of calibration states.
+\end{theorem}
+
+\subsubsection{The public reserve threshold}
+In \(G\), each actor's adoption gain is one. In adverse states the adoption costs are nonnegative and weakly decreasing in rival adoption. The target is full adoption in all states. In a public branch, normalize the available favorable mass to one. Let \(\mu_\theta\) be its adverse masses and \(c_\theta\) its three-vector of expected adoption costs, calculated from orders generated by independent private ranks in state \(\theta\). The weak branch constraints are
+\[
+ \sum_\theta \mu_\theta c_\theta\le{\bf1}.
+\]
+Apply Lemma~\ref{products:lem:cost} within each branch with positive favorable mass. Its strict budget inequalities are necessary and sufficient; a weak branch can be made strict by adding a little favorable mass.
+
+All states in the construction have a positive minimum total adverse cost. Thus feasible normalized activity vectors \(\mu\) form a compact set: costs have compact independent loci, and activities are bounded by capacities. The rank-cost loci are compact either from the three-comparison theorem below or from successive finite-support Carath\'eodory reductions. The convex hull of these activities is the weak public master, permitting arbitrary proportions of branches. It is downward closed and contains a short positive axis segment for every adverse state. Its gauge at the desired adverse mass vector \(\pi\) is
+\begin{equation}
+ T=\max_{\gamma\ge0}\sum_\theta \pi_\theta\gamma_\theta
+ \quad\text{subject to}\quad
+ \sum_\theta\mu_\theta\gamma_\theta\le1
+ \quad\text{for every normalized branch}.
+ \label{numbers:eq:dual}
+\end{equation}
+This is polarity of the compact convex master. Finite branch mixtures suffice for the weak optimum. Let \(\gamma^*\) attain \eqref{numbers:eq:dual}. A branch with favorable mass \(f>0\) and adverse masses \(m\) that satisfies its strict budgets has \((1+\varepsilon)m/f\) among the normalized branches for some \(\varepsilon>0\), so \(\gamma^*\cdot m<f\); integrating over branches gives \(T=\gamma^*\cdot\pi<\pi_G\). Thus exact implementation requires favorable mass \emph{strictly} greater than \(T\). Conversely any positive excess makes all funded branches strict. Unnormalized state masses can be used throughout since all funding conditions are homogeneous.
+
+\subsubsection{Reducing the branch maximization}
+Let \(e\) be the only nonconstant adverse state, a directed three-cycle in which predecessor discounts are \(2,1,1\) and each baseline equals its discount. Its independent costs are
+\[
+ c_e(q)=(2(1-q_1),1-q_2,1-q_3).
+\]
+The coordinates \(q_i\) are its cyclic predecessor probabilities. By the three-variable comparison theorem of Trybu{\l}a \cite[Theorem~1]{Trybula}, in the inequality form of Suck \cite[Theorems~2--3]{Suck} (see \cite[Lemma~2.3]{Compare}), their independent locus in the cube is described by the two inequalities
+\begin{equation}
+ \min_i(q_i+q_jq_k)\le1,\qquad
+ \min_i((1-q_i)+(1-q_j)(1-q_k))\le1,\quad
+ \{i,j,k\}=\{1,2,3\}.
+ \label{numbers:eq:tryb}
+\end{equation}
+Every cube face given by a deterministic pair order is the triangle obtained by fixing those two ranks and independently placing the third player in any of three positions. Calibration state \(j\) has a single cost vector \((0,u_j,v_j)\), \(0<u_j\le v_j\), with \(u_j/v_j\ge .99\).
+
+We need only check pure-order branches, one \(e\) alone, and a branch containing \(e\) and one calibration state. Fix candidate \(q\) and maximize the support price in \eqref{numbers:eq:dual} by LP; a basic optimum uses at most three activities. The only unaccounted case uses \(e\) and two calibration columns, all positive, with three binding resource rows and an invertible cost matrix. If \(q\) varies locally, its objective in this basic solution is affine-over-affine by Cramer's rule, since just one cost column changes. The denominator stays of one sign locally.
+
+At a point inside the cube, a nonconstant linear functional has no local maximum on the independent comparison set. If one comparison inequality in \eqref{numbers:eq:tryb} binds, the other one is slack there: the sum of each upper expression and its complementary expression is \(2-q_j-q_k+2q_jq_k<2\). Select a binding sublevel branch, for example \(q_1+q_2q_3\le1\). On its boundary a nonconstant linear objective becomes linear plus a bilinear term in \(q_2,q_3\); its derivative is nonzero or its Hessian is a saddle. If both inequalities are slack, the point is locally unrestricted. The inner LP value is continuous in \(q\), since the origin is strictly feasible and the feasible set is bounded, so a global maximizer exists on the compact comparison locus. Thus at the global maximizer's interior \(q\), subtracting its optimal value times the denominator gives an affine numerator that must vanish identically. Follow a continuous independent comparison path to a pure order, for instance by continuously mixing each independent rank marginal with a distinct deterministic rank. Until an activity or the determinant vanishes, the three-row solution remains feasible and preserves objective. At a determinant-zero limit activities have bounded subsequences; a dependence of the surviving columns gives an objective-preserving null shift dropping an activity, or an activity is already zero. If the initial \(q\) is on a cube face, optimize the affine numerator along that triangle and move to a vertex with the same value, stopping at the same types of events. This proves the reduction.
+
+Write \(\beta\) for the \(e\) price, \(\gamma_j\) for calibration prices. The single-state \(e\) threshold is \(r_1=(5-\sqrt{17})/2\): to fit total allowance \(h\) per coordinate, the comparison lower bounds are \((1-h/2,1-h,1-h)\) for \(h\le1\). The second or third expression in the upper test is smallest, giving \((1-h)+(1-h/2)(1-h)\le1\), or \(h\ge r_1\). A box of coordinate lower bounds intersects the comparison locus exactly when it passes the upper test at its corner: raise the minimizing coordinate to \(1-q_j q_k\), at which the complementary inequality holds. Thus \(0\le\beta\le r_1\). The undominated pure \(e\) vectors are \((2,0,0),(0,1,0),(0,0,1)\). Multiple calibration states with the first vector produce price at most \(\beta/2+\max_j\gamma_j/v_j\), with the second at most \(\beta+\max_j(0,(\gamma_j-\beta u_j)/v_j)\), and with the third at most one if \(\gamma_j\le v_j\). The first two bounds are attained using at most one calibration state because its third-row cost dominates its second-row cost. The calibration-only bound is \(\max_j\gamma_j/v_j\). Therefore all the remaining exact restrictions are independent scalar caps
+\begin{equation}
+ \begin{aligned}
+ 0\le\gamma_j&\le F_j(\beta):=\inf_{t\ge0}\{H_j(t)-\beta t\},\\
+ H_j(t)&=\min_{q\ {\rm independent}}
+       \max\{2t(1-q_1),t(1-q_2)+u_j,t(1-q_3)+v_j\}.
+ \end{aligned}
+ \label{numbers:eq:cap}
+\end{equation}
+Here \(t\) is the mass ratio \(e\) to the calibration state. These caps already include the pure cases. They are nonnegative because \(H_j(t)\ge r_1t\).
+
+\subsubsection{Explicit caps and the encoding}
+Drop the state subscript temporarily. Set \(S=u+v\), \(D=v-u\), \(t_0=3v/2-u\), and
+\[
+ t_s=(4u-v+\sqrt{8u^2-4uv+v^2})/2.
+\]
+The reserve curve is
+\[
+ H(t)=
+ \begin{cases}
+ v,&0\le t\le t_0,\\
+ ((5/2)t+S-\sqrt{(9/4)t^2+St+D^2})/2,&t_0\le t\le t_s,\\
+ (5t+v-\sqrt{17t^2+(2v-8u)t+v^2})/2,&t\ge t_s.
+ \end{cases}
+\]
+For verification, a proposed reserve \(h\ge v\) gives lower comparison bounds \(1-h/(2t),1-(h-u)/t,1-(h-v)/t\), clipped below at zero. The smallest upper test is the one indexed by the smallest of these: differences factor as \((q_i-q_j)(1-q_k)\). At \(h=v\) the third bound is one and the other two sum to at most one exactly through \(t_0\). Beyond that, index one is the minimum until \(h=2u\), and index two thereafter. The two binding equations are
+\[
+ (t-h+u)(t-h+v)=th/2,\qquad
+ (2t-h)(t-h+v)=2t(h-u).
+\]
+Their smaller roots give the second and third formulas. The first of these roots has \(h\le2t\) (use \(t\ge t_0\ge uv/(u+v)\)), making the index-one bound nonnegative. On this piece also \(h\le t+u\), so the other two bounds are nonnegative: \(H'\le1\) there, because \((9t/2+S)^2\ge 9t^2/4+St+D^2\), hence \(h-u\le (v-u)+(t-t_0)\le t\) since \(v-u\le t_0\). It reaches \(2u\) at \(t_s\). In the last region the root has \(h\le t+u\), checked by substituting \(h=t+u\); the index-two bound is nonnegative. Since \(t\ge t_s>u\), also \(h\le t+u<2t\), so the index-one bound is nonnegative as well. This ensures no lower clipping precedes the stated boundary.
+
+On the common interval \(\beta\in[.415,.425]\), the minimizer of \(H(t)-\beta t\) is interior to the second piece. To check uniformly, normalize \(v=1\) so \(u\in[.99,1]\). The second piece has increasing derivative, below \(.415\) at \(t_0\) and above \(.48\) at \(t=2<t_s\). The first bound follows from numerator at least \(4.24\) and square root at most \(1.268\) in the derivative term subtracted from \(1.25\); the second from numerator at most \(11\) and square root at least \(3.6\). The last piece has decreasing derivative converging to \(r_1>.425\). The constant first piece cannot minimize against this interior critical point. Solving the derivative equation with \(k=5/2-2\beta\) gives on this interval
+\begin{equation}
+ F(\beta)=S(1/2-k/9)+\sqrt{(S^2-9D^2)(k^2-9/4)}/9 .
+ \label{numbers:eq:radical-cap}
+\end{equation}
+
+Given positive integers \(d_j\), use a positive rational \(a_j\le\sqrt{d_j}\) with relative error at most \(10^{-5}\), obtained by integer square roots after fixed scaling. Set
+\[
+ S_j=(a_j+d_j/a_j)/2,\qquad
+ D_j=(d_j/a_j-a_j)/6,\qquad
+ u_j=(S_j-D_j)/2,\quad v_j=(S_j+D_j)/2.
+\]
+Then \(u_j/v_j\ge.99\), \(\sqrt{d_j}\le S_j\le1.0001\sqrt{d_j}\), and \(S_j^2-9D_j^2=d_j\) exactly. Let \(X=\sum_j\sqrt{d_j}\) and \(S=\sum_j S_j\). If the supplied \(K\) lies outside \([.999S,1.0001S]\), the comparison is already decided using these coarse bounds. Otherwise \(X/K\in[.998,1.002]\). Give each calibration state unit mass, put
+\[
+ k_0=\frac{505}{304},\quad s_0=\frac{217}{304},\quad
+ B=\frac K9\frac{k_0}{s_0},\quad p=2(B-S/9),\quad A=5p/4+S/2,
+ \quad R=A-\frac{(9/4)K}{9s_0}.
+\]
+Here \(p>0\) is the \(e\) mass and \(R>0\) the favorable mass. Positivity follows from the bounds on \(K/S\) and \(k_0^2-9/4=s_0^2\); equivalently \(R\) is the positive caps objective at \(k_0\) with \(X\) replaced by \(K\). All masses are rational of polynomial bit size and can be normalized.
+
+In the common window the dual objective after taking the largest \(\gamma_j\)'s is
+\[
+ p\beta+\sum_j F_j(\beta)=A-Bk+(X/9)\sqrt{k^2-9/4}.
+\]
+It is strictly concave in \(k\), with stationary point \(k_*=(3/2)B/\sqrt{B^2-(X/9)^2}\). The coarse \(X/K\) bounds imply \(1.65<k_*<1.67\) by squaring positive rational inequalities, so it lies in the window. Since the global dual objective in \(\beta\) is concave, this is its global maximum,
+\[
+ T=A-\tfrac32\sqrt{B^2-(X/9)^2}.
+\]
+This is strictly increasing in \(X\), and its value at \(X=K\) is the rational \(R\) above. Strict feasibility holds exactly if \(X<K\). The usual weak Sqrt-Sum comparison also reduces: check the all-square case directly, and otherwise equality to an integer is impossible by the sign characters of the multiquadratic field and positivity of the radicals. Instances decided in preprocessing map to a fixed yes or no game.
+
+For distinct prime \(d_j\), the independent sign conjugates give \(X^2\) degree \(2^{m-1}\) for \(m\) calibration states. Rational choices of \(K\) approximating \(X\) within the window have polynomial bit length, and \(T\) rationally determines \(X^2\). Thus \(T\) has at least that degree. This degree lower bound precludes uniformly bounded-degree local-root representations of the overall threshold, not general-purpose exact algorithms. The reduction proves hardness relative to Sqrt-Sum; it does not prove NP-hardness or rule out P.
+
+\subsection{Independent persuasion and products of logarithms}
+\label{numbers:sec:logs}
+\begin{theorem}
+\label{numbers:thm:logs}
+There is a polynomial rational many-one reduction from the strict comparison
+\[
+ (\log x)^2<(\log y)(\log z),\qquad x,y,z\in\mathbb Q,\quad x,y,z>1
+\]
+to exact least-equilibrium implementation by independent private signals in a binary two-player game. The game has two opposed-role states and one positive constant reserve state, no public disclosure, and rational targets. At equality the constructed game has a weak exact control using both full reserves, but no strict independent implementation.
+\end{theorem}
+
+\subsubsection{A sharp reserve inequality}
+The states are equally likely. In each opposed state one actor, say \(i\), has adoption gain \(a_i+b_i \chi_j>0\) and in the other state has loss \(1-d_i \chi_j>0\), with \(0<d_i<1\), \(a_i,b_i>0\), where \(\chi_j\in\{0,1\}\) is the rival's adoption indicator. In \(G\) the gain is \(g_i>0\), constant. Prescribe product Bernoulli laws in the opposed states, with each player's favorable-state adoption probability one and costly-state adoption probability \(y_i^f\in(0,1)\); require full adoption in \(G\). The low-label inequalities are automatic, since low labels have no favorable mass. This game lies outside the class of Section~\ref{sec:potential}: payoff signs differ across players in each opposed state, and common potential weights across the two opposed states would require \(b_1b_2=d_1d_2\), that is \(\rho=1\) below.
+
+During a monotone activation schedule, let \(x_i,y_i\) denote the masses already active in \(i\)'s favorable and costly state, and let \(h_i\) be its active mass in \(G\). The unnormalized own funding row (dividing by the common prior) is
+\[
+ (1-d_i x_j)\,dy_i < (a_i+b_i y_j)\,dx_i+g_i\,dh_i .
+\]
+Here each increment is one type batch; weak-control inequalities can be written as differential equations. Necessity for arbitrary measurable independent labels follows by the same finite-round exhaustion and serialization. On any batch apply favorable financing first, up to its capacity, and charge only a residual positive cost to reserve. The strictly positive own incentive means each \(G\)-bearing batch uses strictly less than its available reserve; summing implies strict underuse for each actor. Any such residual can be spent as a separate reserve impulse during this batch, since rivals stay fixed.
+
+Set \(X_i=1-d_jx_i,\ Y_i=a_j+b_j y_i\) for \(j\ne i\), \(U=X_1Y_2,\ V=X_2Y_1\), and source clocks \(s_i=-\log X_i\). Let \(k=b_2/d_2\), \(\ell=b_1/d_1\), \(\rho=k\ell>1\). During an actor 1 move without a reserve injection,
+\[
+ dU/ds_1=-U,\qquad dV/ds_1=v_1U,\qquad 0\le v_1\le k .
+\]
+Actor 2 transposes the coordinates, with rate \(0\le v_2\le\ell\). These equations follow by substituting the weak own funding row, using a rate equal to the fraction of favorable capacity spent times \(k\) or \(\ell\). They apply also along a batch of finite length because rivals stay fixed. The two reserve capacities in \(U,V\) are \(\bar u=b_1g_2,\bar v=b_2g_1\), respectively, with the other actor's spending affecting the corresponding \(Y\). The clocks finish at \(s_i^f=-\log X_i^f\). These coordinates, the caps \(k,\ell\), the source clocks and the control by two pure legs and a mixed hold are taken from the companion text \cite{Limit}, where the same two-player model without a reserve state shows that independent implementable outcome sets need not be closed. The reserve state, the banking argument, the sharp full-cap inequality \eqref{numbers:eq:log-cut} and the reduction from the logarithmic comparison are new here.
+
+Use \(U_0=a_1,\ V_0=a_2\) for the initial values and \(U_f,V_f\) for the desired endpoints. For any allowed reserve amounts \(u\in[0,\bar u]\), \(v\in[0,\bar v]\), define
+\[
+ I=U_0+u,\quad J=V_0+v,\quad Q=\log(Y_2^f/I),\quad
+ r=\ell s_2^f/Q,\quad R_f=U_f/V_f .
+\]
+Work in a sector in which, throughout that full rectangle,
+\[
+ Q>0,\qquad Y_1^f>J,\qquad R_f<r<I/J .
+\]
+These restrictions will hold uniformly in the rational construction below. Define \(\phi(q)=(\rho-1)q/(\rho+q)\). In this sector independent exact implementation is equivalent to the following \emph{strict} inequality evaluated at the full capacities:
+\begin{equation}
+ \log\frac{kU_f+V_f}{kI+J}<s_2^f\,\phi\bigl(Q/s_2^f\bigr),
+ \qquad (u,v)=(\bar u,\bar v).
+ \label{numbers:eq:log-cut}
+\end{equation}
+
+\paragraph{Necessity by banking unused funds.}
+For an actual design with used credits \(u,v\), add the still unspent used credits to their respective coordinates, obtaining \(U^*,V^*\). These augmented variables are continuous at reserve releases, with initial \(I,J\) and final \(U_f,V_f\). Write \(W^*=kU^*+V^*\) and \(Y_2^*=U^*/X_1\). In an actor 1 source step, \(dW^*=(v_1-k)U\,ds_1\le0\) and \(d\log Y_2^*=(1-U/U^*)\,ds_1\ge0\). In an actor 2 step put \(q=v_2 V/U^*=d\log Y_2^*/ds_2\). If \(kv_2<1\), the log of \(W^*\) does not increase. Otherwise \(W^*\ge kU^*+V\) implies
+\[
+ \frac{d\log W^*}{ds_2}
+ \le \frac{(kv_2-1)q}{kv_2+q}
+ \le \frac{(\rho-1)q}{\rho+q}.
+\]
+The bound is immediate when \(q=0\); otherwise the middle expression increases in \(kv_2\). Jensen's inequality for the increasing concave \(\phi\), and the total log gain of \(Y_2^*\) equal to \(Q\), give the weak version of \eqref{numbers:eq:log-cut} at the amounts actually used. The upper bound on \(\log(kU_f+V_f)\) increases strictly in \(v\). For \(u\) its derivative has the sign of \(kI/(kI+J)-\phi'(Q/s_2^f)\), positive because \(I/J>\ell s_2^f/Q\), which gives \(kI/(kI+J)>\rho/(\rho+Q/s_2^f)>\phi'(Q/s_2^f)\). Since the actual amounts are strictly below the full reserves, the full-cap comparison is strict.
+
+\paragraph{Sufficiency and strict finite implementation.}
+If \eqref{numbers:eq:log-cut} is strict, it remains so with \(u,v\) strictly below, but close to, their capacities. Release these credits initially on separate costly-and-reserve labels. Choose \(v_2<\ell\) close to \(\ell\) and let \(r'=v_2s_2^f/Q\), still strictly between \(R_f\) and \(I/J\). There is \(v_1\in(0,k)\) satisfying
+\[
+ \log\frac{v_1U_f+V_f}{v_1 I+J}
+  = \frac{(v_1v_2-1)Q s_2^f}{Q+v_1v_2s_2^f}.
+\]
+At \(v_1=0\) the left side is \(\log(V_f/J)>-s_2^f\), the right side. At \(v_1=k\) the comparison is reversed by \eqref{numbers:eq:log-cut} and continuity in \(v_2\). Use a first pure actor-1 step from \(I/J\) down to \(r'\), a constant mixed-source hold at \(r'\) using all actor-2 time, and a last pure actor-1 step down to \(R_f\). The pure steps preserve \(v_1U+V\); in the hold the ratio is constant and its log growth in that same linear combination is the right side above. Thus the endpoint is exactly \(U_f,V_f\). Along the hold \(d\log Y_2/ds_2=v_2/r'=Q/s_2^f\). Integrating \(d\log U\) gives total actor-1 time \(Q-\log(U_f/I)=-\log X_1^f\), as required.
+
+All favorable-to-costly transfer rates are strictly below their respective bounds. A finite strict chart reaching the exact target is obtained by partitioning the mixed hold into sufficiently short cells, preserving the exact marginal increments of both actors in each cell and executing them as two serialized pure steps. To see that strict slack survives, write \(\theta_1=v_1/k<1\) and \(\theta_2=v_2/\ell<1\) for the fractions of favorable capacity spent in the hold, so that along the hold actor \(i\)'s increments satisfy \((1-d_ix_j)\,dy_i=\theta_i(a_i+b_iy_j)\,dx_i\) and no reserve is used. In a cell, the label of actor \(i\) faces the rival at frozen values \(x_j^\circ,y_j^\circ\) (those at the start of the cell for actor~1 and at its end for actor~2), which differ from the rival's values along the cell by at most the rival's increments \(\Delta x_j,\Delta y_j\) over the cell. Integrating the hold equation over the cell therefore bounds the label's cost minus its gain by
+\[
+ (1-d_ix_j^\circ)\Delta y_i-(a_i+b_iy_j^\circ)\Delta x_i
+ \ \le\ -(1-\theta_i)a_i\,\Delta x_i+d_i\,\Delta x_j\,\Delta y_i+b_i\,\Delta y_j\,\Delta x_i .
+\]
+Here \(\Delta y_i\le\theta_i(a_i+b_i)\Delta x_i/(1-d_i)\), and the rival's increments over a cell are at most a constant times the cell length in the source clocks, since \(dx_j=X_j\,ds_j/d_i\le ds_j/d_i\) and \(dy_j\) is bounded by a constant times \(dx_j\). On a fine enough mesh the right side is therefore strictly negative for every cell label with \(\Delta x_i>0\), so each such label strictly prefers adoption once its planned predecessors have adopted. The pure legs are already financed at a strict discount and can be used as single labels along each leg. Initial costly impulses use strictly less than the reserve, and a positive reserve crumb makes each such label strict. Put the remaining \(G\) mass on a pure \(G\) label independently. Low labels have no favorable mass and strictly prefer nonadoption, so by induction along the serialized order the least equilibrium is the planned profile. If data are rational, rationalize the finite stage probability vectors within their simplices, holding the prescribed rational state totals fixed; the finitely many strict inequalities survive. This proves \eqref{numbers:eq:log-cut}.
+
+\subsubsection{The rational logarithmic comparison}
+Given rational \(A,B,C>1\), \(\rho>1\), encode
+\begin{equation}
+ \log C<\frac{(\rho-1)(\log A)(\log B)}{\log B+\rho\log A}.
+ \label{numbers:eq:log-target}
+\end{equation}
+Set \(d_1=1-1/A,\ d_2=1-t,\ b_2=d_2,\ b_1=\rho d_1\), so \(k=1,\ell=\rho\). The terminal favorable quotas are one, giving \(X_2^f=1/A,\ X_1^f=t\). Define \(L_A=(A-1)/A,\ U_A=A-1,\ L_B=(B-1)/B\) and
+\[
+ \kappa=\frac{L_B}{4\rho(1+U_A)},\qquad
+ \underline r=\frac{\rho L_A}{4B/3-1},\qquad
+ t=\frac{\underline r}{8B(1+\underline r)}.
+\]
+Choose \(h=\frac14\min\{1,b_1/B,b_2/[AC(1+\kappa)]\}\), and set actual initial returns \(a_1=3h/4,\ a_2=3\kappa h/4\). Choose \(g_2=h/(4b_1), g_1=\kappa h/(4b_2)\), so the full-bank initial coordinates are \(I=h,J=\kappa h\). Take
+\[
+ Y_2^f=hB,\qquad Y_1^f=hA[C(1+\kappa)-tB],\qquad
+ y_2^f=(Y_2^f-a_1)/b_1,\quad y_1^f=(Y_1^f-a_2)/b_2.
+\]
+All quantities are rational with polynomial bit length, both reserve gains are strictly positive, and \(y_i^f\) are strictly between zero and one by the choice of scales.
+
+For all used credits, \(Q\in[\log B,\log(4B/3)]\). Thus \(r\ge\underline r\) and \(r\le\rho U_A/L_B\) by elementary rational lower and upper bounds on the logarithm. The minimum initial ratio is at least \(3/(4\kappa)>\rho U_A/L_B\). The final ratio is \(tB/[C(1+\kappa)-tB]<\underline r\), since \(tB<\min(1,\underline r)/8\) and the denominator exceeds \(7/8\). The endpoint \(Y_1^f\) exceeds \(\kappa h\), and \(Y_2^f\) exceeds \(h\). Hence the sector conditions are uniform. At full caps \(Q=\log B,\ s_2^f=\log A\), and \((U_f+V_f)/(I+J)=C\), giving \eqref{numbers:eq:log-target} exactly.
+
+Set \(\rho=4,\ A=xy^2,\ B=x^4z^2,\ C=x^3\). The difference between the right and left sides of \eqref{numbers:eq:log-target}, after multiplying by the positive denominator, equals
+\[
+ 3\log A\log B-\log C(\log B+4\log A)
+ =12[(\log y)(\log z)-(\log x)^2].
+\]
+This proves the reduction. At equality, the full-cap control with \(v_1=k,v_2=\ell\) gives the exact weak endpoint while necessity rules out strict implementation. When \(x,y\) are multiplicatively independent, an algebraic \(z\) giving equality would contradict the four exponentials conjecture, which is open \cite{Waldschmidt,Dasgupta}: the logarithm matrix with rows \((\log y,\log x)\), \((\log x,\log z)\) would have rank one and rows and columns linearly independent over \(\mathbb Q\), with all exponentials algebraic. A strict inequality in either direction is certified by finite numerical enclosures, so only the equality case is delicate; no procedure for it is given here. When \(x,y\) are multiplicatively dependent, equality can be tested exactly. Under the four exponentials conjecture, which follows from Schanuel's conjecture \cite{Waldschmidt}, there are no equality instances with multiplicatively independent \(x,y\), so the comparison would be decidable; under Schanuel's conjecture the whole real exponential field is decidable \cite{MW}. The reduction concerns the strict sign comparison and does not show that an exact decision algorithm for the design problem would resolve that conjecture.
+
+\section{Multiple adoption thresholds: an arithmetic boundary}
+\label{sec:tiers}
+All previous sections have one adoption threshold per private type. With several thresholds, the same posterior must finance several decisions. The family below makes that condition explicit: binary scenario caps do not extend to multilevel games as the incentive bonus vanishes. The serialized rank refinement and the signed-measure limits used in the necessity proofs follow the companion text on bounded hidden support \cite{Seed}, and the density argument for product components in Section~\ref{tiers:sec:many-offsets} adapts the common-randomness lower bound of \cite[Section~3.2]{HiddenRand}.
+
+\subsection{A full-adoption family}
+Players \(A,B\) have actions \(0,\ldots,m\), \(m\ge2\), and two equally likely states \(X,G\). The target is \((m,m)\) exactly in both states, in the least equilibrium. The designer specifies each state's joint private signal law; independence means one conditional product law. More generally the hidden support in a state is the smallest number of product laws whose mixture gives its private law. The individual alphabets may be standard Borel.
+
+Fix baselines \(a,b\ge m+2\), a penalty \(P>1\), and tier offsets \(\beta_k\in[0,1]\). The raw cost of the \(k\)-th advance in adverse state \(X\), when the rival has reached level \(l\), is
+\begin{align*}
+ D_{A,k}(l)&=a+\beta_k+1_{\{l<k\}}+P(k-1-l)_+-(l-k)_+,\\
+ D_{B,k}(l)&=b-\beta_k+1_{\{l<k\}}+P(k-1-l)_+-(l-k)_+ .
+\end{align*}
+Stage zero payoff is zero and marginal costs accumulate over own tiers. Every cost is positive and decreases weakly with rival adoption. The offset-free cost rises by at least one with own tier, so the own marginal gains decrease weakly even with arbitrary offsets. Write \(\beta_*=\min_k\beta_k\), \(\Delta=\max_k\beta_k-\beta_*\). In \(G\), the gain of every advance, independent of the rival, is \(g_i+\epsilon>0\), where
+\[
+ g_A=a+\beta_*+(1+\Delta)/2,\qquad
+ g_B=b-\beta_*+(1-\Delta)/2 .
+\]
+The favorable bonus \(\epsilon>0\) is the same for both players and all tiers.
+
+\paragraph{Chronology and total cost.}
+Order private types by the rounds in which their thresholds are first crossed in increasing best-response iteration from all zero. Use the smallest best response, so ties do not cross a threshold. Because own marginal gains decrease, advancing through an increment requires it to be strictly attractive. Serialize simultaneous actor events, and serialize each actor's own thresholds in order; this can only make crossing costs more favorable. Even with measurable labels every ultimate crossing occurs in a finite round almost surely: bounded conditional expectations converge monotonically, so a strictly positive limiting increment was positive by a finite round. An exact top target means all types cross all tiers.
+
+For a realized adverse pair, this chronology totally orders the \(2m\) crossings subject to own order. Say an inversion occurs when a higher own tier is crossed before a lower rival tier. Let \(M\) count these inversions. Each is counted once in the \(P(k-1-l)_+\) sum at its earlier endpoint, and once in the \(-(l-k)_+\) sum at its later endpoint. Also exactly one player pays the indicator \(1_{\{l<k\}}\) for each tier \(k\). Hence total adverse cost is exactly
+\begin{equation}
+ m(a+b+1)+(P-1)M.
+ \label{tiers:eq:total}
+\end{equation}
+If \(M=0\), all crossings in layer \(k\) precede those in layer \(k+1\). Write \(U_k=1\{A_k<B_k\}\). The two raw costs in that layer are \(a+\beta_k+U_k\) and \(b-\beta_k+1-U_k\).
+
+\subsection{The reciprocal spectrum}
+\begin{theorem}[Exact limit classification]
+\label{tiers:thm:spectrum}
+At fixed \(m,a,b,P\), the exact top target admits independent signals for arbitrarily small bonuses if and only if the offsets are all equal or take two values with difference \(1/L\) for an integer \(L\ge1\). Since raising \(\epsilon\) raises every favorable increment, the feasible bonuses form an interval \((\epsilon_*,\infty)\) or \([\epsilon_*,\infty)\); ``arbitrarily small'' means feasibility for every \(\epsilon>0\). The same statement describes the slice at \(\epsilon=0\) of the closure of the feasible parameter set, even when the offsets vary along the approximations. In the two-offset family with \(\Delta\in(0,1]\), the feasible set in \((\Delta,\epsilon)\) is not semialgebraic.
+\end{theorem}
+
+\begin{proof}
+For necessity, assign each serialized actor--tier cohort a disjoint interval whose length is proportional to its unconditional probability mass. For each own type draw independent uniform jitter in each of its assigned intervals, in their planned order. This is a local map from the type to a full own rank tuple, with randomized refinement. Conditional independence in each state is preserved. Inside a cohort interval, rivals do not move, so the strict incentives pass to the refined conditional distributions. All coordinate marginals have bounded densities uniformly in the design, since the intervals have unconditional lengths proportional to mass and both prior probabilities are fixed and positive.
+
+Consider any sequence of feasible designs with \(\epsilon\to0\) and offsets converging. Take a common weak subsequence of the players' rank-tuple laws in each state. Own precedence is retained and cross-player ties have probability zero in the adverse product: the marginals are atomless by the uniform bound. Thus chronological adverse-cost integrals against continuous functions of own rank tuples pass to the limit. Own ties between two thresholds are harmless, because the own order is fixed and no rival event lies between equal limiting ranks. For every actor and threshold, the favorable funding measure \((g_i+\epsilon)\mu_i^G\) minus its conditional adverse cost measure on own rank tuples is nonnegative. Here \(\mu_i^\theta\) is that state's own rank-tuple distribution. Nonnegativity passes to the limit. Summing their masses and using \eqref{tiers:eq:total} forces \(M=0\) almost surely and every signed measure to be zero. Equal favorable funding across layers now requires the same conditional adverse cost at each own threshold, conditional on the player's \emph{full} rank tuple.
+
+Choose a layer at the smallest limiting offset as a reference. For any layer with larger offset by \(\delta>0\), write \(U\) for the reference comparison and \(V\) for the later-designated comparison (the label \(V\) makes no assumption about the ordering of their layer indices). The two balance equations give
+\begin{equation}
+ \mathbb E[U-V\mid A\text{'s ranks}]=\delta,\qquad
+ \mathbb E[U-V\mid B\text{'s ranks}]=\delta .
+ \label{tiers:eq:degrees}
+\end{equation}
+Each comparison has nested rows and columns because it compares one scalar rank on either side of an independent type product.
+
+Order \(B\)'s columns by decreasing conditional degree in \(U\), using uniform refinements of ties to get a uniform coordinate \(t\in[0,1]\). By the second equation in \eqref{tiers:eq:degrees}, this is also a decreasing-degree order for \(V\), with the same tie classes. Nested columns of equal degree agree almost surely, so each comparison has a prefix in the same coordinate \(t\) for almost every \(A\) type. By the first equation in \eqref{tiers:eq:degrees}, they are
+\[
+ U=1\{t<u\},\qquad V=1\{t<u-\delta\},\qquad \delta\le u\le1.
+\]
+Consequently the law \(\mu\) of \(u\) has \(\mu((t,t+\delta])=\delta\) for almost every \(t\in[0,1]\). The interval beginning at \(t\in(0,\delta)\) and the support \(u\ge\delta\) force an atom of size \(\delta\) at \(\delta\) and no mass before the next multiple. Iterating over successive intervals forces atoms of that size at each positive multiple of \(\delta\). If the last multiple is strictly below one, the last interval requires an additional mass \(\delta\), contradicting the remaining mass of less than \(\delta\). Thus \(\delta=1/L\), and \(\mu\) is uniform over \(\{\delta,2\delta,\ldots,1\}\). If there are two different positive offsets above the reference, the reference \(U\) cannot have the degree law just derived for both, since their first atoms differ.
+
+Conversely, suppose there are two levels with reciprocal difference \(\delta=1/L\). In \(X\), give the players independent uniform indices \(i,j\in\{1,\ldots,L\}\). Process the layers in increasing order. At a layer with the smaller offset, interleave \(A_i\) before \(B_i\) for equal index, giving \(U=1\{j\ge i\}\). At a larger offset, interleave \(B_i\) before \(A_i\), giving \(V=1\{j>i\}\). Conditional on either index, the difference of comparisons has mean exactly \(\delta\), and \(\mathbb EU=(1+\delta)/2\). Thus the same own label owes the same expected adverse bill across all tiers. In \(G\) give it a marginal probability equal to its probability in \(X\) times this common bill divided by \(g_i\) (with \(g_i\) denoting the actor's favorable base gain). These marginal probabilities sum to one for each actor; use independent draws. With any \(\epsilon>0\) all crossings strictly pay against the planned predecessors. Induction forces top adoption from below. If all offsets are equal, repeat a single order lottery with comparison probability \(1/2\), implemented by fixing one player's rank and independently putting the other before or after it.
+
+For the last assertion fix a two-offset pattern, for example \(\beta_1=0,\beta_2=\Delta\), and restrict \(\Delta\in(0,1]\). The preceding proof, including varying-offset necessity, shows that the closure section at zero bonus is precisely \(\{1/L:L\in\mathbb N\}\) there. A semialgebraic set has a semialgebraic closure and slice, whereas a semialgebraic subset of the line cannot have infinitely many isolated points. The same definability obstruction applies to every o-minimal expansion of the real field, including real exponentiation, which is o-minimal by Wilkie's theorem \cite{Wilkie}: the closure and slice would still be definable, and a definable subset of the line is a finite union of intervals and points \cite{vdDries}. This is not an undecidability result.
+\end{proof}
+
+\paragraph{Why the same type matters.}
+If one checks each tier separately and lets its labels use a new posterior, the lower and upper layers can have comparison probabilities \((1+\Delta)/2\) and \((1-\Delta)/2\) at any \(\Delta\in[0,1]\). Both can independently be generated by moving one rank around a fixed other rank, the device of the two-player paragraph of Section~\ref{products:sec:cliff}. Separate-tier checks therefore miss \eqref{tiers:eq:degrees}, which uses the same private types across tiers.
+
+\subsection{Distance to the spectrum and the cost of labels}
+\begin{theorem}[Quantitative independence cost]
+\label{tiers:thm:quantity}
+Fix a nontrivial pattern assigning tiers to two offset levels separated by \(\delta\in(0,1]\). Write \(\epsilon_*(\delta)\) for the infimum bonus for exact independent implementation. There are positive constants depending only on \(m,a,b,P\) such that
+\[
+ c\,\operatorname{dist}(\delta,\{1/L:L\ge1\})
+ \ \le\ \epsilon_*(\delta)\ \le\
+ C\,\operatorname{dist}(\delta,\{1/L:L\ge1\}) .
+\]
+At \(\delta=1/L\), if \(\epsilon<c'/L^2\) each actor needs at least \(L\) observed labels of positive adverse mass, and the reciprocal construction attains \(L\).
+\end{theorem}
+
+\begin{proof}
+By \eqref{tiers:eq:total}, summing nonnegative activation bills gives \(\mathbb EM=O(\epsilon)\) and bounds the total mass of each signed stage funding measure by \(O(\epsilon)\). Replacing a chronological cost by its ideal layer cost changes its conditional expectation by \(O(\epsilon)\) in \(L^1\): they agree on profiles with \(M=0\), and costs are uniformly bounded. Subtract the two chosen layers, in which favorable payments are the same on each type. The resulting errors in the two conditional equations \eqref{tiers:eq:degrees} have \(L^1\) norm \(O(\epsilon)\).
+
+We record how these approximate equations give a nearly regular window, even though the two comparison orders need not agree. Write \(u,v\) for the row degrees of \(U,V\) and \(s_U,s_V\) for their column degrees. Sort the columns by \(s_U\), with uniform tie refinements as before, and represent \(U\) by its prefix of length \(u\). Rearrange \(V\) into a prefix of its own row length \(v\), on the same uniform coordinate \(t\). For any column, the original and rearranged \(V\) belong to the same nested family. Consequently their \(L^1\) difference is \(\mathbb E|s_V-s_V^\downarrow(t)|\), where the arrow denotes the decreasing quantile. Since \(s_U=s_U^\downarrow(t)\), the optimal monotone coupling of one-dimensional distributions bounds this difference by
+\[
+ \mathbb E|s_V-(s_U-\delta)|+
+ \mathbb E|s_V^\downarrow(t)-(s_U^\downarrow(t)-\delta)|
+ \ \le\ 2\mathbb E|s_V-s_U+\delta| .
+\]
+Thus rearranging \(V\) costs \(O(\epsilon)\). Now replace \(u\) by \(u'=\max(u,\delta)\) and replace \(v\) by \(u'-\delta\). This costs \(O(\epsilon)\) in total by the row equation, including \(\mathbb E(\delta-u)_+\le\mathbb E|u-v-\delta|\). The law \(\mu\) of \(u'\) is supported on \([\delta,1]\). Integrating over the rows yields
+\begin{equation}
+ \int_0^1|\mu((t,t+\delta])-\delta|\,dt \ \le\ C_0\epsilon .
+ \label{tiers:eq:window}
+\end{equation}
+
+Let \(L=\lfloor1/\delta\rfloor\) and \(r=1-L\delta\). For almost every start \(t\in(0,\delta)\), the consecutive length-\(\delta\) windows at \(t,t+\delta,\ldots\) cover all \(\mu\) mass. There are \(L+1\) windows for \(t<r\) and \(L\) for \(t>r\), taking only starts below one. The sum of their absolute errors is at least the absolute mismatch between one and the number of windows times \(\delta\). Integration partitions \([0,1]\) into the start intervals and gives
+\[
+ \int_0^1|\mu((t,t+\delta])-\delta|\,dt
+ \ \ge\ 2r(\delta-r)\ \ge\ \frac12\,\operatorname{dist}(\delta,\{1/L:L\ge1\}).
+\]
+For the last bound write \(x=1/L-\delta\) and \(y=\delta-1/(L+1)\), so that \(r=Lx\), \(\delta-r=(L+1)y\) and \(x+y=1/(L(L+1))\). Then \(2r(\delta-r)=2L(L+1)xy\ge\min(x,y)=\operatorname{dist}(\delta,\{1/L:L\ge1\})\), which is more than needed. This proves the uniform lower bound.
+
+For the upper bound, reuse the chronological labels and favorable probabilities from a nearest reciprocal \(\delta_0\). The reference costs and favorable gains are uniformly positive. Perturbing the difference in offsets changes any adverse payment by at most \(|\delta-\delta_0|\) times the own adverse probability, and any favorable base payment by at most half that times the own favorable probability. In the reference construction the ratio of these probabilities is uniformly bounded away from zero in the favorable direction, because it is the common adverse cost divided by the base gain. A bonus larger than a fixed multiple of \(|\delta-\delta_0|\) therefore makes every payment strictly cover the perturbed adverse bill. The reference interleaving and probabilities are valid for this comparison even if keeping the same lower offset places its reference upper offset infinitesimally outside \([0,1]\); the cost comparison uses only the difference and bounded positive reference costs.
+
+Finally, if \(A\) has \(J\) adverse labels, the original degree \(u\) takes at most \(J\) values. Refining a type inside its serialized cohort interval does not change its comparisons with rivals, so no additional degree values arise. The clipped degree law in \eqref{tiers:eq:window} has at most \(J\) atoms. At \(\delta=1/L\), at least \(L-J\) of the \(L\) windows from almost every start are empty if \(J<L\). Since their masses and their target masses both sum to one, the sum of absolute errors is at least \(2(L-J)/L\). Hence \(C_0\epsilon\ge2(L-J)/L^2\), excluding \(J<L\) for sufficiently small \(\epsilon\). Exchange the actors and use comparisons \(1-V,1-U\) for the same argument for \(B\).
+\end{proof}
+
+In particular, a sequence \(L=2^h\) and rational bonuses of order smaller than \(L^{-2}\) requires exponentially many explicitly listed independent labels in the bit length of the payoff parameters. This is a statement about the size of the observable alphabet, not about the number of hidden components or the size of a symbolic description.
+
+\paragraph{Finite observed budgets and rational tests.}
+More generally, if each actor is capped at \(J\ge2\) observed labels, the infimum bonus is of order the distance to \(\{0\}\cup\{1/k:1\le k\le J\}\), with constants independent of \(J\). Above \(1/J\) the untruncated lower bound is unchanged. Below \(1/J\) there are \(N_t\ge J\) windows for each start \(t\), and at most \(J\) nonempty windows. With \(E\ge N_t-J\) empty ones, the deviation over all windows is at least \(E\delta+1-(N_t-E)\delta\). Integrating and using \(\int_0^\delta N_t\,dt=1\) gives \(2\delta(1-J\delta)\), at least \(\min(\delta,1/J-\delta)\). For the upper bound run the nearest allowed reciprocal construction or the common-order \(0\)-difference control, which needs at most two labels. The same payment perturbation bound applies.
+
+The exclusion holds even for a definable criterion asked to classify \emph{only rational data}. For a concrete one-parameter slice take \(m=2\), \(a=b=4\), \(P=2\), and \(\epsilon=\delta^2/4096\). Each row and column error in \eqref{tiers:eq:degrees} is at most \(4m(1+P/(P-1))\epsilon\): each stage's signed measure has mass at most \(2m\epsilon\), and its cost perturbation is bounded by \(P\mathbb EM\). In \eqref{tiers:eq:window} one can take five times this bound (three column-error copies, two row-error copies), hence \(C_0=120\). The rational slice accepts every reciprocal and rejects every midpoint \(\delta=(1/L+1/(L+1))/2\), whose distance to the spectrum is at least \(\delta^2/4\). A one-variable definable set cannot alternate infinitely often near zero, even when its classification is required only on rational inputs. At \(\delta=2^{-h}\) these same rational bonuses force exactly \(2^h\) adverse labels per actor.
+
+\subsection{Correlation and public disclosure}
+\label{tiers:sec:public}
+For two offset levels, the reciprocal interleaving with two indices works at \emph{every} difference \(\delta\) if the state-\(X\) joint index law assigns \(\delta/2\) to each diagonal and \((1-\delta)/2\) to each off-diagonal cell. Both marginals are uniform and the conditional probability of the diagonal is exactly \(\delta\) for either actor. The same funding calculation as above gives strict implementation for every \(\epsilon>0\). Conditioning on \(A\)'s index gives at most two independent products in \(X\), and \(G\) uses one. Accordingly, away from reciprocal offsets the small-bonus hidden support is exactly two, whereas at reciprocals it is one. Two products also reduce the observable alphabet there to two.
+
+With any number of offsets, unrestricted correlated labels implement the exact top target for every \(\epsilon>0\). Choose an integer-valued \(D\) of finite support and thresholds \(s_k\) so that
+\[
+ \Pr[D>s_k]=(1+\Delta)/2-(\beta_k-\beta_*).
+\]
+Such a law exists for these finitely many ordered probabilities, with no atom at a threshold. In \(X\) draw \(J\) uniform on \(\{1,\ldots,H\}\) independently of \(D\), and give labels \(J\) to \(A\) and \(J+D\) to \(B\). In layer \(k\), compare ranks \(J+s_k\) and \(J+D\). Conditional on \(A\)'s label and on each interior label of \(B\), the distribution of \(D\) is the original law. All expected adverse costs at those labels equal the favorable base for that actor. Boundary labels of \(B\) have total mass \(O(1/H)\) and bounded costs. To fund \(G\), give each label enough favorable mass to pay its largest adverse bill across the tiers, plus a positive crumb. With \(H\) sufficiently large, the total needed is strictly below the favorable funding limit. Use one product in \(G\). The number of products in this construction is at most \(H\), by conditioning on \(A\)'s uniform index; Section~\ref{tiers:sec:many-offsets} shows this scale is necessary when the offsets take at least three distinct values.
+
+Free public announcements do not remove the barrier to one product in each adverse-positive branch. In such a branch the favorable-to-adverse odds enter the funding rows as a multiplier on the good gains. The average of those odds conditional on \(X\) is at most the initial odds, since branches with zero adverse posterior do not enter the average. At least one adverse-positive branch has odds no greater than the prior. Reusing its private laws at the original odds preserves every strict funding row. Raising the favorable-to-adverse odds raises every increment of every type against every rival strategy, so the smallest-best-response iteration from the lowest profile at the original odds dominates the branch iteration round by round and also reaches \((m,m)\). Thus public disclosure with a branchwise one-product cap cannot implement a target that fails without disclosure.
+
+Write \(K_X(Q)\) for the hidden support of the adverse-state private law in public branch \(Q\). For any fixed nonreciprocal two-offset difference, the stronger expected log-support conclusion is
+\[
+ \inf \mathbb E[\log K_X(Q)\mid X]\ \longrightarrow\ \log 2
+ \quad\text{as }\epsilon\downarrow0 .
+\]
+Indeed, one-product adverse-positive branches must have odds bounded away from one when the bonus is small. A branch with favorable-to-adverse odds \(r\) is the game with equal priors in which every favorable increment of player \(i\) is \(r(g_i+\epsilon)=g_i+\epsilon_i'\), where \(\epsilon_i'=(r-1)g_i+r\epsilon\). Since raising favorable increments preserves exact top implementation, and since the favorable-state law of a branch can be replaced by the product of its marginals without changing any type's incentives (favorable gains do not depend on the rival), a one-product branch makes the common bonus \(\max_i\epsilon_i'\) feasible for independent signals, so \(\max_i\epsilon_i'\ge\epsilon_*(\delta)\), which is positive by Theorem~\ref{tiers:thm:quantity}. For \(\epsilon\le\epsilon_*(\delta)/2\) this forces \(r>1\) and \(r-1\ge(\epsilon_*(\delta)-\epsilon)/(\bar g+\epsilon)\ge c_\delta>0\), with \(\bar g=\max(g_A,g_B)\) and \(c_\delta=\epsilon_*(\delta)/(2\bar g+\epsilon_*(\delta))\). Every branch, even with arbitrary private correlation, needs odds at least \((a+b+1)/(a+b+1+2\epsilon)\ge1-2\epsilon/(a+b+1)\) by \eqref{tiers:eq:total}, since \(g_A+g_B=a+b+1\). If \(p_1\) is the adverse-conditional mass of one-product branches, the mean odds constraint \(\mathbb E_X r(Q)\le1\) gives \(p_1(1+c_\delta)+(1-p_1)(1-2\epsilon/(a+b+1))\le1\), so \(p_1=O(\epsilon)\). All other branches have log-support at least \(\log2\), so \(\mathbb E[\log K_X(Q)\mid X]\ge(1-p_1)\log2\), and the two-index control, which has two products in \(X\) for every \(\epsilon>0\), gives the matching upper bound.
+
+\subsection{Three or more offsets require growing hidden support}
+\label{tiers:sec:many-offsets}
+The preceding result shows that a hidden bit removes the arithmetic obstruction for two offsets. With three distinct offsets, no fixed number of product components can do so as the bonus vanishes. The reason differs from the reciprocal argument: it uses the fact that each middle-layer comparison maximizes a linear score given by its own activation ranks.
+
+\begin{theorem}[Sharp hidden-support classification]
+\label{tiers:thm:many}
+Fix a finite offset vector with at least three distinct levels, and fix \(m,a,b,P\). There are constants \(0<c_\star\le C_\star\), depending only on \(m,a,b,P\) and the offset vector, such that for all sufficiently small \(\epsilon>0\) the minimum number \(K_*(\epsilon)\) of product components of the adverse-state private law in an exact top implementation satisfies \(c_\star/\epsilon\le K_*(\epsilon)\le C_\star/\epsilon\). The same bounds hold for the minimum number of observed labels of positive adverse mass of either player, with no bound on the other player's alphabet. With free public disclosure, the minimum adverse-conditional expected log support is \(\log(1/\epsilon)+O(1)\).
+\end{theorem}
+
+\begin{proof}
+Choose layers with offsets \(\beta_-<\beta_0<\beta_+\), and put \(\alpha=(\beta_0-\beta_-)/(\beta_+-\beta_-)\in(0,1)\). Write \(U_-,U_0,U_+\) for their chronological comparisons under the actual adverse law, which need not be independent. The same signed-measure argument as for Theorem~\ref{tiers:thm:quantity} does not require product structure for these funding rows. It says that for either actor, conditional on its own full rank tuple, the expected comparison at layer \(k\) plus \(\beta_k\) differs from the analogous expression for layer \(l\) by \(O(\epsilon)\) in \(L^1\). The favorable label distributions cancel; the aggregate inversion penalty is \(O(\epsilon)\). In particular \(U_0\) and \(\bar U=(1-\alpha)U_-+\alpha U_+\) have conditional means within \(O(\epsilon)\) for each actor. With finite alphabets, the minimum number of adverse-state product components is the nonnegative rank of the adverse joint label matrix \cite{CR}.
+
+Let \(W=r_{B,0}-r_{A,0}\) be the difference of the middle-layer ranks. Because \(W\) is the difference of two bounded own-type functions,
+\[
+ 0\le \mathbb E[W(U_0-\bar U)]
+  =\mathbb E\!\left[|W|\bigl((1-\alpha)|U_0-U_-|+\alpha|U_0-U_+|\bigr)\right]
+  \le C\epsilon .
+\]
+The equality uses \(U_0=1\{W>0\}\) off ties, and the upper bound uses the two conditional-mean comparisons. By averaging the funding rows, \(\mathbb E|U_0-U_-|\) is at least \(\beta_0-\beta_--O(\epsilon)\). Thus an amount of disagreement bounded away from zero must occur within very small rank gaps.
+
+The serialized jitter construction gives each adverse one-coordinate marginal a density bounded by a constant \(C_m\). If the adverse law has \(K\) product components, a component of weight \(w\) has each such marginal density at most \(C_m/w\), because its weighted marginal is dominated by the full marginal. This density and union-bound step is the one used for seed entropy in \cite[Section~3.2]{HiddenRand}; here it bounds the number of components. Conditional independence therefore gives
+\[
+ \Pr_X(|W|\le h)\ \le\ \sum_{z=1}^K w_z\min(1,2C_mh/w_z)\ \le\ 2C_mKh .
+\]
+Put \(d=\beta_0-\beta_->0\). For \(\epsilon\) small, \(\mathbb E|U_0-U_-|\ge d/2\). Take \(h=d/(8C_mK)\), so \(\Pr_X(|W|\le h)\le d/4\). Then
+\[
+ C\epsilon\ \ge\ (1-\alpha)\,\mathbb E\bigl[|W|\,|U_0-U_-|\bigr]
+ \ \ge\ (1-\alpha)\,h\Bigl(\mathbb E|U_0-U_-|-\Pr_X(|W|\le h)\Bigr)
+ \ \ge\ \frac{(1-\alpha)d^2}{32\,C_m K},
+\]
+so \(K\ge (1-\alpha)d^2/(32C_mC\epsilon)\), without restricting the observed alphabets. Conditioning on either actor's own label always gives a product representation with at most that actor's observed cardinality, so the label lower bound follows for each actor.
+
+For the upper bound, in the \(J,J+D\) construction above take \(H=\lceil C'/\epsilon\rceil\) in its uniform index \(J\), increasing \(C'\) to cover the boundary bills strictly. The number of observed labels and of components (conditioning on \(J\)) is \(O(1/\epsilon)\). The span of \(D\) is fixed by the offset vector. Thus the lower and upper orders match.
+
+For public disclosure, let \(r(q)\) be the favorable-to-adverse posterior odds in branch \(q\) that has positive adverse posterior. The single-branch aggregate bill gives
+\[
+ h(q):=r(q)(g_A+g_B+2\epsilon)-(g_A+g_B)\ge0 .
+\]
+The argument above holds with \(h(q)\) in place of \(O(\epsilon)\): the total row slack is \(m h(q)\), and favorable funding still cancels within each actor across tiers. For the jitter device normalize cohort masses using an artificial equal mixture of the two conditional state laws, only to set lengths of intervals. This gives the same adverse density bound uniformly in posterior odds and does not change any funding equation. For sufficiently small \(h(q)\) the disagreement bound remains a fixed positive constant; otherwise \(K\ge1\) already implies \(K\ge c''/h(q)\) for a smaller constant. The branchwise strict bills imply positive \(h(q)\). By Bayes' rule \(\mathbb E_X r(Q)\le1\) and \(\mathbb E_Xh(Q)\le2\epsilon\). Jensen's inequality therefore gives
+\[
+ \mathbb E_X\log K_X(Q)\ \ge\ \log c''-\log \mathbb E_X h(Q)
+ \ \ge\ \log(1/\epsilon)-O(1).
+\]
+Infinite support or infinite expected charge only strengthens the lower bound. The private construction already gives the matching upper bound without public disclosure.
+\end{proof}
+
+\paragraph{Reading the three regimes.}
+With one offset, one product and a bounded alphabet suffice. With two offsets, a single product at small bonus is governed by the reciprocal spectrum, and two products always suffice. With at least three fixed distinct offsets, the exact dependence resource itself grows inversely with the bonus. The proof uses the same private-type incentive comparisons, but the lower bound now quantifies how closely the two middle ranks must coincide, rather than relying on a discrete reciprocal restriction.
+
+\section{Conclusion}
+Whether independence is costly depends on what the designer must implement and which incentives change as others adopt. Shared weighted potentials, with payoff signs common within each state, turn the independent design problem into subset cuts, which are the sequential obedience inequalities of \cite{MOT} for product outcomes. Without that structure, restrictions on ordering can change computational complexity or force the designer to use the full \(n\) hidden scenarios in a binary reserve model (for \(n=11,14,15\) and every \(n\ge17\)). Public information cannot generally be treated as equivalent to a hidden draw, and it need not make exact feasibility numerically simple. With several thresholds, the same private posterior must fund a sequence of decisions. This yields an arithmetic restriction on single-product designs, and with three or more distinct offsets the required hidden support grows like the inverse bonus, so there is no uniform finite hidden cap in the multilevel family. These distinctions separate limits of implementation from limits of computation, and limits on hidden scenarios from limits on observed messages.
+
+\section{Scope and programs}\label{sec:scope}
+The theorems are established by the proofs; eleven programs check finite instances of the constructions and the arithmetic of the reductions. For Section~\ref{sec:products} they check a two-player witness; the base item table of Theorem~\ref{products:thm:cliff}; the combinatorial step of the hybrid argument (no single replacement switches between the two allowed orders, on all twenty pairs of rank triples with six distinct ranks, and for the four-player item); the uniform-prior rational calibration with explicit positive and negative PARTITION instances and exact reserve witnesses; an integer-weight version of the PARTITION fixtures in an earlier normalization; the four-player item table of Proposition~\ref{products:prop:four}; a directed four-cycle with one actor outside the cycle, priced at zero, that both helps and is helped by cycle actors; and four points of the three-player comparison boundary. They do not check the inequalities \(\alpha\beta\le2\delta\) and \(\alpha\beta\le3\delta\), the general complexity theorems, NP membership or the three-player decision algorithm of Theorem~\ref{products:thm:affine-decision}. For Section~\ref{sec:potential} they check exact rational primitives, binding subset cuts and finite reverse schedules in the example of Section~\ref{potential:sec:pair} and in a four-state example, strict forward incentives and the weak-target deformation; the four-state example needs no child call, so the recursive step is exercised only by the two-state example. They use unit player weights, recover no weights from payoff tables, and do not compute least equilibria of arbitrary designs or test necessity. For Section~\ref{sec:seeds} they check the block tables, minima, fibers and guard facts, the \(10\times10\) determinant and the rational interior point for the 11-actor fixture; larger \(n\) follow from the gluing argument, and the inequalities that make the choice of \(\eta\) work are not tested. For Section~\ref{sec:numbers} they check the rational constants and the encoding arithmetic of the two reductions; for the logarithmic reduction the rational game is generated and the strict sign is certified by exact enclosures. No program builds a game of Section~\ref{numbers:sec:radicals} or a design for it, none tests the branch reduction of Section~\ref{numbers:sec:radicals} or the necessity argument of Section~\ref{numbers:sec:logs}, and none solves a design. For Section~\ref{sec:tiers} they check five small reciprocal and two-index designs, with the least best response iterated from zero; rational instances of the window inequalities, which hold by short algebra; and every planned funding inequality of the correlated many-offset design. They do not test the lower bounds, non-semialgebraicity or the results on public disclosure. Neither a general quantifier-elimination routine nor an oracle for unresolved logarithmic comparisons is included.
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.2 (OpenAI) and Claude Fable~5.2 (Anthropic), inside his own AI modeling tool, Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the results, their proofs, the first programs and the first version of the text were obtained mainly with Astra~6.2; Claude Fable~5.2 was used for the independent checks described below and for the corrections that came out of them. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} Lemma~\ref{products:lem:cost}, Theorems~\ref{products:thm:cliff}, \ref{products:thm:network}, \ref{products:thm:three} and~\ref{products:thm:affine-decision}, Propositions~\ref{products:prop:proportional} and~\ref{products:prop:four}, the weighted-potential test of Section~\ref{products:sec:nopot} and the count \(\lceil k/2\rceil\) in Section~\ref{sec:products}; Theorem~\ref{potential:thm:main} in Section~\ref{sec:potential}; Theorem~\ref{seeds:thm:main} and Lemma~\ref{seeds:lem:hybrid} in Section~\ref{sec:seeds}; Theorems~\ref{numbers:thm:sqrt} and~\ref{numbers:thm:logs} in Section~\ref{sec:numbers}; and Theorems~\ref{tiers:thm:spectrum}, \ref{tiers:thm:quantity} and~\ref{tiers:thm:many} and the log-support limit for two offsets in Section~\ref{sec:tiers} are proved in the text. The finite facts on which some proofs rest, namely the order totals of the item tables, the table of block minima and the \(10\times10\) determinant of Section~\ref{sec:seeds}, were obtained by exact enumeration and are recomputed by the programs. The remark on additive approximation in Section~\ref{products:sec:np} is a sketch, and no other result uses it. Quoted and not proved here: the three-variable comparison theorem of Trybu{\l}a and Suck \cite{Trybula,Suck}, used in Proposition~\ref{products:prop:proportional}, Theorem~\ref{products:thm:affine-decision} and Theorem~\ref{numbers:thm:sqrt}; strong NP-completeness of rational PARTITION \cite{W}; the fixed-dimensional decision and quantifier-elimination algorithms of Renegar \cite{Ren,RenIII}; o-minimality of real exponentiation \cite{Wilkie} and the structure of definable sets of the line \cite{vdDries}; submodular minimization \cite{IFF}; and the results of the works discussed under related work. The subset inequalities of Section~\ref{sec:potential} are the sequential obedience inequalities of Morris, Oyama and Takahashi \cite[Proposition~A.2]{MOT} for potential games, applied to product outcomes, and their necessity is \cite[Theorem~A.1(1)]{MOT}; the text proves necessity again directly, and what is new there is sufficiency with conditionally independent signals, the label bound \(n+m\) up to the boundary, the backward construction and the closure statement. The coordinates, clocks and control of Section~\ref{numbers:sec:logs} are taken from \cite{Limit}. The three-player order inequality \eqref{products:eq:hybrid} is not new: it follows, with a better bound, from Joe \cite[Theorem~3.4]{Joe}, as shown after it. Every proof was checked again, step by step, in separate AI-assisted checks, one for each part of the text. They found no false theorem. They found the following, which the text now corrects. In the abstract and the conclusion, the statement on the multilevel spectrum omitted equal offsets and the vanishing-bonus qualification, the statement of the potential test omitted the common-sign hypothesis, and the absence of a uniform hidden cap was attributed to the reciprocal restriction instead of the growth of hidden support with three offsets; Section~\ref{sec:fit} now states the hypothesis that separates each pair of results that could look contradictory. In Section~\ref{sec:products}, the constant in the proof of Proposition~\ref{products:prop:four} was \(2/L\) and is now \(3/(2L)\), with no effect on the conclusion; the claim that the converse of Theorem~\ref{products:thm:network} can fail at a fixed prior now has its example, and the boundary of a face with no strict edges is now treated; the decision problem is stated and the induction for sufficiency in Lemma~\ref{products:lem:cost} is written out; quantifier elimination is now credited to Renegar's Part~III; and the credits for the permutation locus, the comparison theorem, the balance condition and hardness for independent schemes were added. In Section~\ref{sec:potential}, the subset inequalities were found to be those of Morris, Oyama and Takahashi and are now credited as such; the source had described their potential-game result as one on convex potentials and perfectly coordinated outcomes, which describes a different result of theirs. A sentence on why a disjoint set cannot become an obstruction during a move was added, and the example now names the singleton cut that stops player~1. In Section~\ref{sec:seeds}, the bound on the coefficients of a hull equation is now \(M=d!(1+B_0)^d\), with a proof that covers affinely dependent points; the rounding estimate and the definition of a uniform conditional cap are written out; the upper bound is credited to the order representation of Morris, Oyama and Takahashi with a Carath\'eodory count, and Lemma~\ref{seeds:lem:hybrid} to Section~\ref{sec:products}. In Section~\ref{sec:numbers}, the remark on equality in Theorem~\ref{numbers:thm:logs} now refers to the four exponentials conjecture as an open conjecture; two nonnegativity checks for the reserve curve, the strictness step at the threshold, the existence of a maximizer and the discretization of the mixed hold are now written out; and the reuse of the machinery of \cite{Limit} is stated. In Section~\ref{sec:tiers}, the constants of Theorem~\ref{tiers:thm:many} are specified and the step from the disagreement score to the number of components is written out; the argument that disclosure does not help now covers the least equilibrium and not only the funding rows; the limit of expected log support, outlined in the source, is now proved; and the device of \cite{HiddenRand} is credited. The checks rebuilt the constructions in exact rational arithmetic, with the least equilibrium computed by iteration from all-low: in Section~\ref{sec:products}, the order-rigidity inequality on every product law over small rank alphabets with ties (the largest ratio \(\alpha\beta/\delta\) found was \(1/8\)), the two-player linear program against brute force on 400 random games, and the positive and two-product PARTITION designs of the three- and four-player reductions, which reach full adoption; in Section~\ref{sec:potential}, 1{,}116 strictly feasible targets in 6{,}000 random games, each implemented exactly by the backward construction, 18{,}000 random designs whose outcomes all pass the test, and exhaustive grids of designs in 14 games whose reachable targets are exactly those the test accepts, with the bound \(n+m\) attained; in Section~\ref{sec:seeds}, the block minima by three methods, the face dimension \(n-1\) for \(n=11,14,15,17\), all 103{,}860 hybrid chains between minimum orders with distinct tuples at \(n=11\), and an explicit design with \(n\) orders at \(n=11\); in Section~\ref{sec:numbers}, both gadgets, with the closed-form threshold of Theorem~\ref{numbers:thm:sqrt} matched by an independent numerical dual in four instances, dual certificates on gridded branches, and explicit independent designs that reach the exact targets of both reductions on the feasible side; in Section~\ref{sec:tiers}, the cost identity for \(m=2\) to \(6\) and the reciprocal, two-index and many-offset designs, which reach the top for every positive bonus tested and not at zero bonus, together with a search over independent designs with at most two labels that found a zero least bonus only at reciprocal differences. No case contradicted the text. The release text, including the two steps written for it (the discretization of the mixed hold in the theorem of Section~\ref{numbers:sec:logs} and the limit of the expected log support in Section~\ref{sec:tiers}) and every argument added to close a gap, was checked again line by line in a final independent check, which rebuilt the discretization in exact arithmetic with the least equilibrium computed from all-low and recomputed the threshold of Section~\ref{numbers:sec:radicals} by two separate routes; the programs of that check are not included. The programs that came with the source reproduced their recorded output exactly, apart from line endings; the five originally written in JavaScript were run through exact Python versions. Of Morris, Oyama and Takahashi the published article, a working-paper version and the supplement were read (Theorem~1, Theorem~A.1, Proposition~A.2, Sections~6.3 and~6.5, Supplemental Appendices~B.2.2 and~B.2.4); the other works were checked against their texts, abstracts or bibliographic records where these could be opened. A keyword search of arXiv, the web and GitHub on 11 December 2026 found no earlier result giving Sqrt-Sum hardness or a logarithmic threshold for information design, no earlier exact count of hidden product components for least-equilibrium implementation, and no earlier number-theoretic condition for implementation with independent signals.
+
+\textbf{Limits:} Actions are binary except in Section~\ref{sec:tiers}, which has two players with multilevel actions in one family of games; the games are finite and supermodular, the prior is fixed and payoff tables are explicit, so running times are polynomial in tables whose size grows as \(2^n\) in the number of players. Theorem~\ref{numbers:thm:sqrt} is a reduction from the comparison of a sum of square roots with an integer: it shows hardness relative to that problem and proves neither NP-hardness nor membership in any complexity class. Theorem~\ref{numbers:thm:logs} reduces the strict comparison of \((\log x)^2\) with \((\log y)(\log z)\); its equality case is decidable under the four exponentials conjecture, no procedure for it is given here, and nothing is claimed about undecidability. The sharpness part of Theorem~\ref{seeds:thm:main} covers \(n=11,14,15\) and every \(n\ge17\); the cap \(n\) is not attained for \(n=2\), and the other sizes are open. No program tests a general theorem, NP membership, the three-player decision algorithm, necessity in Section~\ref{sec:potential}, the gluing for \(n>11\) in Section~\ref{sec:seeds}, the branch reduction of Section~\ref{numbers:sec:radicals}, the necessity argument of Section~\ref{numbers:sec:logs}, or the lower bounds of Section~\ref{sec:tiers}; no program builds a game of Section~\ref{numbers:sec:radicals}. Of the published programs, \texttt{check\_orders.py} checks the combinatorial switching step and not the inequality \(\alpha\beta\le2\delta\), and its PARTITION fixtures use an earlier integer normalization; \texttt{check\_pair\_cut.py} peels the example with a simpler rule than the recursion of the text and checks no forward incentives; \texttt{check\_guards.py} covers the 11-actor fixture only and computes the reserve cushion without testing it; \texttt{check\_logarithms.py} and \texttt{check\_radicals.py} check constants and encodings, not designs; \texttt{check\_many\_offsets.py} does not iterate best responses. The other checks described above were made with separate programs that are not included. The bibliographic data of Macintyre and Wilkie, Waldschmidt, Edmonds, Fujishige and van den Dries were not checked against a registry. The checks share the limits of AI-assisted checking, and the results have not yet been peer reviewed.
+
+{\sloppy\textbf{Programs and saved outputs:} The eleven programs are written in Python~3 and are at \url{https://github.com/tatashbar/private-information-limits-of-coordination}, in the folder \texttt{code}. They use only the standard library and exact rational or integer arithmetic, and each runs on its own in about a second. \texttt{check\_orders.py} checks the two-player witness, the base item table, the hybrid switching step and integer PARTITION fixtures; \texttt{check\_calibration.py} the uniform-prior rational calibration of Theorem~\ref{products:thm:cliff} with positive and negative instances and exact reserve witnesses; \texttt{check\_affine.py} the four-player item table, a directed four-cycle and the three-player comparison boundary; \texttt{check\_multistate.py} the four-state example and the weak two-state recursion with its deformation; \texttt{check\_pair\_cut.py} the numbers of the example of Section~\ref{potential:sec:pair}; \texttt{check\_guards.py} the finite facts of Section~\ref{sec:seeds} for the 11-actor fixture; \texttt{check\_logarithms.py} the rational game of Section~\ref{numbers:sec:logs} and certified signs; \texttt{check\_radicals.py} the constants and encoding of Section~\ref{numbers:sec:radicals}; \texttt{check\_spectrum.py} five designs of Section~\ref{sec:tiers}; \texttt{check\_windows.py} the window inequalities of Theorem~\ref{tiers:thm:quantity}; and \texttt{check\_many\_offsets.py} the correlated many-offset design. The file \texttt{code/README.md} gives the command of each program and what it does not check; the saved outputs are in \texttt{code/outputs}. The proofs establish the results; the programs check finite instances of the constructions.\par}
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{1pt}
+\bibitem{ABKM} Allender, E., P. B\"urgisser, J. Kjeldgaard-Pedersen, and P. B. Miltersen (2009). On the Complexity of Numerical Analysis. \emph{SIAM Journal on Computing} 38(5), 1987--2006. \href{https://doi.org/10.1137/070697926}{doi:10.1137/070697926}.
+\bibitem{AB} Arieli, I., and Y. Babichenko (2019). Private Bayesian Persuasion. \emph{Journal of Economic Theory} 182, 185--217. \href{https://doi.org/10.1016/j.jet.2019.04.008}{doi:10.1016/j.jet.2019.04.008}.
+\bibitem{PrivCorr} Atashbar, T. (2026). The Cost of Private Correlation in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25107860}{doi:10.5281/zenodo.25107860}.
+\bibitem{HiddenRand} Atashbar, T. (2026). Hidden Randomness in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25108196}{doi:10.5281/zenodo.25108196}.
+\bibitem{Frontier} Atashbar, T. (2026). A Uniform Information Frontier for Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25108379}{doi:10.5281/zenodo.25108379}.
+\bibitem{Limit} Atashbar, T. (2026). When Independent Signals Cannot Reach the Limit. Zenodo. \href{https://doi.org/10.5281/zenodo.25108505}{doi:10.5281/zenodo.25108505}.
+\bibitem{Seed} Atashbar, T. (2026). When Does a Finite Seed Suffice? Statewise Constraints in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25108768}{doi:10.5281/zenodo.25108768}.
+\bibitem{SharpRate} Atashbar, T. (2026). How Many Private Messages Does Coordination Require? A Sharp Rate for Implementation in the Smallest Equilibrium. Zenodo. \href{https://doi.org/10.5281/zenodo.25105024}{doi:10.5281/zenodo.25105024}.
+\bibitem{FiniteMsg} Atashbar, T. (2026). When Do Finitely Many Private Messages Suffice? Exact Implementation and Bounded Approximation in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25105734}{doi:10.5281/zenodo.25105734}.
+\bibitem{Capacity} Atashbar, T. (2026). The Value of Private Message Capacity: Algebraic Criteria and a Hierarchy of Rates. Zenodo. \href{https://doi.org/10.5281/zenodo.25105799}{doi:10.5281/zenodo.25105799}.
+\bibitem{ExpComm} Atashbar, T. (2026). Expected Communication in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25105864}{doi:10.5281/zenodo.25105864}.
+\bibitem{BDIPTT} Babson, E., M. Duchin, A. Iseli, P. Poggi-Corradini, D. Thurston, and J. Tucker-Foltz (2026). Models of Random Spanning Trees. Preprint, \href{https://arxiv.org/abs/2407.20226}{arXiv:2407.20226}.
+\bibitem{Baker} Baker, A. (1966). Linear Forms in the Logarithms of Algebraic Numbers (I). \emph{Mathematika} 13(2), 204--216. \href{https://doi.org/10.1112/S0025579300003971}{doi:10.1112/S0025579300003971}.
+\bibitem{BG} Bardhi, A., and Y. Guo (2018). Modes of Persuasion toward Unanimous Consent. \emph{Theoretical Economics} 13(3), 1111--1150. \href{https://doi.org/10.3982/TE2834}{doi:10.3982/TE2834}.
+\bibitem{BKS} Bayer, P., G. Kozics, and N. G. Sz{\H o}ke (2023). Best-Response Dynamics in Directed Network Games. \emph{Journal of Economic Theory} 213, 105720. \href{https://doi.org/10.1016/j.jet.2023.105720}{doi:10.1016/j.jet.2023.105720}.
+\bibitem{CR} Cohen, J. E., and U. G. Rothblum (1993). Nonnegative Ranks, Decompositions, and Factorizations of Nonnegative Matrices. \emph{Linear Algebra and its Applications} 190, 149--168. \href{https://doi.org/10.1016/0024-3795(93)90224-C}{doi:10.1016/0024-3795(93)90224-C}.
+\bibitem{Dasgupta} Dasgupta, S. (2023). Ranks of Matrices of Logarithms of Algebraic Numbers, I: The Theorems of Baker and Waldschmidt--Masser. \emph{Essential Number Theory} 2(1), 93--138. \href{https://doi.org/10.2140/ent.2023.2.93}{doi:10.2140/ent.2023.2.93}.
+\bibitem{Dughmi} Dughmi, S. (2019). On the Hardness of Designing Public Signals. \emph{Games and Economic Behavior} 118, 609--625. \href{https://doi.org/10.1016/j.geb.2018.08.001}{doi:10.1016/j.geb.2018.08.001}.
+\bibitem{DX} Dughmi, S., and H. Xu (2017). Algorithmic Persuasion with No Externalities. In \emph{Proceedings of the 2017 ACM Conference on Economics and Computation (EC '17)}, 351--368. \href{https://doi.org/10.1145/3033274.3085152}{doi:10.1145/3033274.3085152}; preprint \href{https://arxiv.org/abs/1609.06825}{arXiv:1609.06825}.
+\bibitem{Edmonds} Edmonds, J. (1970). Submodular Functions, Matroids, and Certain Polyhedra. In R. Guy et al. (eds.), \emph{Combinatorial Structures and Their Applications}, 69--87. New York: Gordon and Breach.
+\bibitem{Sqrt} Eisenbrand, F., M. Haeberle, and N. Singer (2024). An Improved Bound on Sums of Square Roots via the Subspace Theorem. In \emph{40th International Symposium on Computational Geometry (SoCG 2024)}, LIPIcs 293, 54:1--54:8. \href{https://doi.org/10.4230/LIPIcs.SoCG.2024.54}{doi:10.4230/LIPIcs.SoCG.2024.54}.
+\bibitem{EY} Etessami, K., and M. Yannakakis (2010). On the Complexity of Nash Equilibria and Other Fixed Points. \emph{SIAM Journal on Computing} 39(6), 2531--2597. \href{https://doi.org/10.1137/080720826}{doi:10.1137/080720826}.
+\bibitem{FC} Farhadi, F., and M. Chli (2026). Robust Information Design for Multi-Agent Systems with Complementarities: Smallest-Equilibrium Threshold Policies. Preprint, \href{https://arxiv.org/abs/2602.22915}{arXiv:2602.22915}.
+\bibitem{Fujishige} Fujishige, S. (2005). \emph{Submodular Functions and Optimization}, 2nd ed. Annals of Discrete Mathematics 58. Amsterdam: Elsevier.
+\bibitem{GGJ} Garey, M. R., R. L. Graham, and D. S. Johnson (1976). Some NP-Complete Geometric Problems. In \emph{Proceedings of the Eighth Annual ACM Symposium on Theory of Computing (STOC '76)}, 10--22. \href{https://doi.org/10.1145/800113.803626}{doi:10.1145/800113.803626}.
+\bibitem{HMS} Hansen, K. A., P. B. Miltersen, and T. B. S{\o}rensen (2010). The Computational Complexity of Trembling Hand Perfection and Other Equilibrium Refinements. In \emph{Algorithmic Game Theory (SAGT 2010)}, Lecture Notes in Computer Science 6386, 198--209. \href{https://doi.org/10.1007/978-3-642-16170-4_18}{doi:10.1007/978-3-642-16170-4\_18}.
+\bibitem{Hoshino} Hoshino, T. (2022). Multi-Agent Persuasion: Leveraging Strategic Uncertainty. \emph{International Economic Review} 63(2), 755--776. \href{https://doi.org/10.1111/iere.12546}{doi:10.1111/iere.12546}.
+\bibitem{IFF} Iwata, S., L. Fleischer, and S. Fujishige (2001). A Combinatorial Strongly Polynomial Algorithm for Minimizing Submodular Functions. \emph{Journal of the ACM} 48(4), 761--777. \href{https://doi.org/10.1145/502090.502096}{doi:10.1145/502090.502096}.
+\bibitem{Joe} Joe, H. (2000). Inequalities for Random Utility Models, with Applications to Ranking and Subset Choice Data. \emph{Methodology and Computing in Applied Probability} 2(4), 359--372. \href{https://doi.org/10.1023/A:1010058117460}{doi:10.1023/A:1010058117460}.
+\bibitem{KG} Kamenica, E., and M. Gentzkow (2011). Bayesian Persuasion. \emph{American Economic Review} 101(6), 2590--2615. \href{https://doi.org/10.1257/aer.101.6.2590}{doi:10.1257/aer.101.6.2590}.
+\bibitem{Kolmogorov} Kolmogoroff, A. (1936). Zur Theorie der Markoffschen Ketten. \emph{Mathematische Annalen} 112, 155--160. \href{https://doi.org/10.1007/BF01565412}{doi:10.1007/BF01565412}.
+\bibitem{KLE} Kumar, G. R., C. T. Li, and A. El Gamal (2014). Exact Common Information. In \emph{Proceedings of the 2014 IEEE International Symposium on Information Theory}, 161--165. \href{https://doi.org/10.1109/ISIT.2014.6874815}{doi:10.1109/ISIT.2014.6874815}.
+\bibitem{MW} Macintyre, A., and A. J. Wilkie (1996). On the Decidability of the Real Exponential Field. In P. Odifreddi (ed.), \emph{Kreiseliana: About and Around Georg Kreisel}, 441--467. Wellesley, MA: A K Peters.
+\bibitem{Ferrers} Mahadev, N. V. R., and U. N. Peled (1995). Ferrers Digraphs and Difference Graphs. In \emph{Threshold Graphs and Related Topics}, Annals of Discrete Mathematics 56, 33--57. Amsterdam: North-Holland. \href{https://doi.org/10.1016/S0167-5060(06)80004-X}{doi:10.1016/S0167-5060(06)80004-X}.
+\bibitem{MPT} Mathevet, L., J. Perego, and I. Taneva (2020). On Information Design in Games. \emph{Journal of Political Economy} 128(4), 1370--1404. \href{https://doi.org/10.1086/705332}{doi:10.1086/705332}.
+\bibitem{MS} Monderer, D., and L. S. Shapley (1996). Potential Games. \emph{Games and Economic Behavior} 14(1), 124--143. \href{https://doi.org/10.1006/game.1996.0044}{doi:10.1006/game.1996.0044}.
+\bibitem{MOT} Morris, S., D. Oyama, and S. Takahashi (2024). Implementation via Information Design in Binary-Action Supermodular Games. \emph{Econometrica} 92(3), 775--813, and its Supplemental Material. \href{https://doi.org/10.3982/ECTA19149}{doi:10.3982/ECTA19149}.
+\bibitem{NT} Norets, A., and S. Takahashi (2013). On the Surjectivity of the Mapping between Utilities and Choice Probabilities. \emph{Quantitative Economics} 4(1), 149--155. \href{https://doi.org/10.3982/QE252}{doi:10.3982/QE252}.
+\bibitem{PR} Papadimitriou, C. H., and T. Roughgarden (2008). Computing Correlated Equilibria in Multi-Player Games. \emph{Journal of the ACM} 55(3), Article 14. \href{https://doi.org/10.1145/1379759.1379762}{doi:10.1145/1379759.1379762}.
+\bibitem{Ren} Renegar, J. (1992). On the Computational Complexity and Geometry of the First-Order Theory of the Reals. Part I: Introduction. Preliminaries. The Geometry of Semi-Algebraic Sets. The Decision Problem for the Existential Theory of the Reals. \emph{Journal of Symbolic Computation} 13(3), 255--299. \href{https://doi.org/10.1016/S0747-7171(10)80003-3}{doi:10.1016/S0747-7171(10)80003-3}.
+\bibitem{RenIII} Renegar, J. (1992). On the Computational Complexity and Geometry of the First-Order Theory of the Reals. Part III: Quantifier Elimination. \emph{Journal of Symbolic Computation} 13(3), 329--352. \href{https://doi.org/10.1016/S0747-7171(10)80005-7}{doi:10.1016/S0747-7171(10)80005-7}.
+\bibitem{Suck} Suck, R. (2002). Independent Random Utility Representations. \emph{Mathematical Social Sciences} 43(3), 371--389. \href{https://doi.org/10.1016/S0165-4896(02)00020-3}{doi:10.1016/S0165-4896(02)00020-3}.
+\bibitem{Taneva} Taneva, I. (2019). Information Design. \emph{American Economic Journal: Microeconomics} 11(4), 151--185. \href{https://doi.org/10.1257/mic.20170351}{doi:10.1257/mic.20170351}.
+\bibitem{TOPP} The Open Problems Project. Problem 33: Sum of Square Roots. \url{https://topp.openproblem.net/p33}.
+\bibitem{Trybula} Trybu{\l}a, S. (1961). On the Paradox of Three Random Variables. \emph{Applicationes Mathematicae} 5(4), 321--332. \href{https://doi.org/10.4064/am-5-4-321-332}{doi:10.4064/am-5-4-321-332}.
+\bibitem{Turvey} Turvey, L. (2026). Permutations from Ranking Independent Random Variables. Preprint, \href{https://arxiv.org/abs/2610.11895}{arXiv:2610.11895}.
+\bibitem{vdDries} van den Dries, L. (1998). \emph{Tame Topology and o-minimal Structures}. London Mathematical Society Lecture Note Series 248. Cambridge: Cambridge University Press.
+\bibitem{Compare} Vuksanovic, P., and A. J. Hildebrand (2021). On Cyclic and Nontransitive Probabilities. \emph{Involve} 14(2), 327--348. \href{https://doi.org/10.2140/involve.2021.14.327}{doi:10.2140/involve.2021.14.327}.
+\bibitem{Waldschmidt} Waldschmidt, M. (2000). \emph{Diophantine Approximation on Linear Algebraic Groups}. Grundlehren der mathematischen Wissenschaften 326. Berlin: Springer.
+\bibitem{Wilkie} Wilkie, A. J. (1996). Model Completeness Results for Expansions of the Ordered Field of Real Numbers by Restricted Pfaffian Functions and the Exponential Function. \emph{Journal of the American Mathematical Society} 9(4), 1051--1094. \href{https://doi.org/10.1090/S0894-0347-96-00216-0}{doi:10.1090/S0894-0347-96-00216-0}.
+\bibitem{W} Wojtczak, D. (2018). On Strong NP-Completeness of Rational Problems. In \emph{Computer Science -- Theory and Applications (CSR 2018)}, Lecture Notes in Computer Science 10846, 308--320. \href{https://doi.org/10.1007/978-3-319-90530-3_26}{doi:10.1007/978-3-319-90530-3\_26}.
+\end{thebibliography}
+\end{document}

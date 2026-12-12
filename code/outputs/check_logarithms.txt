@@ -1,0 +1,4 @@
+x=2, y=3, z=2: sector PASS; YES
+x=2, y=3, z=4/3: sector PASS; NO
+x=2, y=2, z=2: sector PASS; NO (equality)
+x=4, y=2, z=16: sector PASS; NO (equality)

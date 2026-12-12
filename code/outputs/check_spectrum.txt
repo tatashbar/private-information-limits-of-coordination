@@ -1,0 +1,6 @@
+{"m":2,"p":1,"q":2,"L":2,"correlated":false,"checked":6,"iterations":8}
+{"m":5,"p":1,"q":7,"L":7,"correlated":false,"checked":252,"iterations":67}
+{"m":7,"p":1,"q":3,"L":3,"correlated":false,"checked":3432,"iterations":38}
+{"m":5,"p":2,"q":5,"L":2,"correlated":true,"checked":252,"iterations":18}
+{"m":4,"p":4,"q":7,"L":2,"correlated":true,"checked":70,"iterations":15}
+spectrum predicate controls PASS (arithmetic only: 2/5, 4/7 and three levels not in the predicate)

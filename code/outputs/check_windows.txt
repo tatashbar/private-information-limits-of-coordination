@@ -1,0 +1,1 @@
+Rational midpoint exclusions, truncated windows, and exponential label controls: PASS

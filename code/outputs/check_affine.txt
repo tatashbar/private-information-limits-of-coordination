@@ -1,0 +1,3 @@
+Four-player affine item: two modal orders, totals 40, next 41; hybrid rigidity PASS
+Directed graph: zero reverse edge, equal positive cycle prices, core rotations PASS
+Three-player comparisons: face boundary test and dominant-state centroid gap PASS

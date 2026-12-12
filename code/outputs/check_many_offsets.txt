@@ -1,0 +1,3 @@
+offsets 0,1/4,3/5 bonus 1/12 H components upper 73 observed adverse counts 73 76
+offsets 4/5,1/5,1/3,1/5,3/5 bonus 1/18 H components upper 145 observed adverse counts 145 149
+Many-offset correlated band, exact joint law, same-label funding: PASS

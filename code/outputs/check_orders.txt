@@ -1,0 +1,9 @@
+2-player LP: forward=reverse=1/2, costs=(2,2), budget=(9/4,9/4)
+Distinct forward/reverse hybrid pairs verified: 20
+[1,1] K=1
+[1,2] K=2
+[2,3,4,5] K=1
+[2,2,2] K=2
+[3,7,8,12] K=1
+[2,4,8,16] K=2
+Exact costs, hybrid order check and funding: PASS
